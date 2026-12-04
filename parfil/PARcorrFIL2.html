@@ -1,0 +1,773 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>Apareamiento Filosófico</title>
+  <style>
+    /* ---- Reset ---- */
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --accent:      #ea580c;          /* naranja principal */
+      --accent-glow: rgba(234,88,12,.14);
+      --purple:      #c2410c;          /* naranja oscuro (antes púrpura) */
+      --purple-dim:  rgba(194,65,12,.45);
+      --bg-a:        #fff7ed;          /* fondo cálido */
+      --bg-b:        #ffedd5;
+      --card:        #ffffff;
+      --card-b:      #fed7aa;          /* borde cálido */
+      --text:        #1c1917;
+      --muted:       #57534e;
+      --pass:        #15803d;
+      --fail:        #b91c1c;
+      --shadow:      0 2px 10px rgba(28,25,23,.08);
+    }
+
+    body {
+      font-family: -apple-system, 'Segoe UI', system-ui, sans-serif;
+      background: linear-gradient(155deg, var(--bg-a) 0%, #ffedd5 45%, #fef3c7 100%);
+      min-height: 100vh;
+      color: var(--text);
+      padding: 14px 12px 24px;
+      -webkit-tap-highlight-color: transparent;
+      overscroll-behavior: none;
+    }
+
+    /* ---- Container ---- */
+    .wrap {
+      max-width: 860px;
+      margin: 0 auto;
+    }
+
+    /* ---- Header ---- */
+    .hdr {
+      text-align: center;
+      padding: 10px 0 20px;
+    }
+    .hdr h1 {
+      font-size: clamp(1.3rem, 5vw, 2rem);
+      font-weight: 400;
+      letter-spacing: 4px;
+      text-transform: uppercase;
+      color: #1c1917;
+      margin-bottom: 6px;
+    }
+    .hdr h1 em { color: var(--accent); font-style: normal; font-weight: 700; }
+    .hdr p {
+      font-size: 0.85rem;
+      color: var(--muted);
+      letter-spacing: 1px;
+    }
+
+    /* ---- Stats bar ---- */
+    .stats {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      background: var(--card);
+      border: 1px solid var(--card-b);
+      border-radius: 60px;
+      padding: 10px 22px;
+      margin-bottom: 16px;
+      box-shadow: var(--shadow);
+    }
+    #timer {
+      font-size: 1.7rem;
+      font-weight: 700;
+      font-variant-numeric: tabular-nums;
+      color: var(--accent);
+      letter-spacing: 2px;
+      transition: color .3s;
+    }
+    #timer.warn {
+      color: var(--fail);
+      animation: blink 1s ease infinite;
+    }
+    @keyframes blink {
+      0%,100% { opacity:1; }
+      50%     { opacity:.35; }
+    }
+    .pairs-lbl {
+      text-align: right;
+      font-size: .85rem;
+      color: var(--muted);
+      line-height: 1.4;
+      font-weight: 500;
+    }
+    .pairs-lbl .num {
+      font-size: 1.1rem;
+      font-weight: 700;
+      color: var(--accent);
+    }
+
+    /* ---- Board ---- */
+    .board {
+      display: grid;
+      grid-template-columns: 1fr 1.65fr;
+      gap: 14px;
+      margin-bottom: 18px;
+    }
+    @media (max-width: 480px) {
+      .board { grid-template-columns: 1fr 1.5fr; gap: 8px; }
+    }
+
+    .col-hdr {
+      font-size: .7rem;
+      text-transform: uppercase;
+      letter-spacing: 2px;
+      color: var(--text);
+      margin-bottom: 10px;
+      padding-left: 2px;
+      font-weight: 700;
+    }
+
+    #terms-col, #defs-col {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    /* ---- Term Chips ---- */
+    .chip {
+      background: linear-gradient(135deg, #ffedd5, #fed7aa);
+      border: 1.5px solid var(--purple-dim);
+      border-radius: 10px;
+      padding: 10px 12px;
+      font-size: clamp(.72rem, 2.4vw, .9rem);
+      color: #7c2d12;
+      text-align: center;
+      cursor: grab;
+      user-select: none;
+      touch-action: none;
+      transition: transform .15s, box-shadow .15s, border-color .2s, opacity .25s;
+      line-height: 1.3;
+      font-weight: 700;
+      letter-spacing: .5px;
+      text-transform: uppercase;
+      box-shadow: 0 1px 3px rgba(28,25,23,.06);
+    }
+    .chip:not(.disabled):not(.matched):hover {
+      border-color: var(--purple);
+      box-shadow: 0 4px 16px rgba(194,65,12,.28);
+      transform: translateY(-2px);
+    }
+    .chip.disabled {
+      opacity: .65;
+      cursor: not-allowed;
+      pointer-events: none;
+    }
+    .chip.dragging {
+      opacity: .45;
+      transform: scale(.93);
+      cursor: grabbing;
+    }
+    .chip.matched {
+      background: linear-gradient(135deg, #bbf7d0, #86efac);
+      border-color: rgba(21,128,61,.55);
+      color: var(--pass);
+      cursor: default;
+      pointer-events: none;
+      opacity: .85;
+    }
+
+    /* ---- Def Zones ---- */
+    .zone {
+      border: 1.5px dashed #fdba74;
+      border-radius: 10px;
+      padding: 7px 9px;
+      background: var(--card);
+      transition: border-color .2s, background .2s;
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+      box-shadow: var(--shadow);
+    }
+    .zone.hover {
+      border-color: var(--accent);
+      background: var(--accent-glow);
+      border-style: solid;
+    }
+    .zone.ok {
+      border-style: solid;
+      border-color: rgba(21,128,61,.65);
+      background: rgba(21,128,61,.08);
+    }
+    .zone.bad {
+      animation: badFlash .65s ease forwards;
+    }
+    @keyframes badFlash {
+      0%  { border-color:var(--fail); background:rgba(185,28,28,.18); }
+      100%{ border-color:#fdba74; background:var(--card); }
+    }
+
+    .slot {
+      min-height: 26px;
+      border-radius: 6px;
+      border: 1px dashed #fdba74;
+      background: #fffbf5;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 4px 6px;
+      font-size: .72rem;
+      color: var(--muted);
+      transition: all .2s;
+      text-align: center;
+      font-weight: 500;
+    }
+    .slot.filled {
+      border-style: solid;
+      border-color: rgba(21,128,61,.65);
+      background: rgba(21,128,61,.12);
+      color: var(--pass);
+      font-weight: 800;
+      letter-spacing: .5px;
+      font-size: clamp(.7rem, 2.2vw, .82rem);
+    }
+
+    .def-txt {
+      font-size: clamp(.72rem, 2.1vw, .84rem);
+      color: #292524;
+      line-height: 1.45;
+      font-weight: 700;
+    }
+
+    /* ---- Ghost element (drag visual) ---- */
+    .ghost {
+      position: fixed !important;
+      pointer-events: none !important;
+      z-index: 9999;
+      opacity: .95;
+      transform: rotate(3deg) scale(1.07) !important;
+      box-shadow: 0 12px 32px rgba(28,25,23,.30), 0 0 0 1.5px var(--purple) !important;
+      cursor: grabbing;
+      margin: 0 !important;
+    }
+
+    /* ---- Botón de acción (ocupa el lugar del banner) ---- */
+    .action-slot {
+      display: flex;
+      justify-content: center;
+      margin-bottom: 16px;
+    }
+    .btn {
+      padding: 12px 30px;
+      border-radius: 50px;
+      border: none;
+      font-size: .95rem;
+      font-weight: 700;
+      letter-spacing: .5px;
+      cursor: pointer;
+      transition: all .2s;
+    }
+    .btn-pri {
+      background: linear-gradient(135deg, #fb923c, #ea580c);
+      color: #ffffff;
+      box-shadow: 0 2px 8px rgba(234,88,12,.35);
+    }
+    .btn-pri:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 6px 20px rgba(234,88,12,.45);
+    }
+    .btn-sec {
+      background: #ffffff;
+      color: var(--text);
+      border: 1px solid var(--card-b);
+      box-shadow: var(--shadow);
+    }
+    .btn-sec:hover {
+      background: #ffedd5;
+      color: var(--text);
+    }
+
+    /* ---- Result Modal ---- */
+    .modal-bg {
+      position: fixed;
+      inset: 0;
+      background: rgba(28,25,23,.50);
+      backdrop-filter: blur(6px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      z-index: 10000;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity .3s;
+      padding: 16px;
+    }
+    .modal-bg.show {
+      opacity: 1;
+      pointer-events: all;
+    }
+    .modal-box {
+      background: #ffffff;
+      border: 1px solid var(--card-b);
+      border-radius: 20px;
+      padding: 36px 28px;
+      text-align: center;
+      width: min(440px, 100%);
+      max-height: 90vh;
+      overflow-y: auto;
+      transform: scale(.82) translateY(24px);
+      transition: transform .32s cubic-bezier(.34,1.56,.64,1);
+      box-shadow: 0 24px 60px rgba(28,25,23,.28);
+    }
+    .modal-bg.show .modal-box {
+      transform: scale(1) translateY(0);
+    }
+    .res-emoji { font-size: 3.6rem; margin-bottom: 10px; }
+    .res-title {
+      font-size: 2rem;
+      font-weight: 800;
+      margin-bottom: 4px;
+    }
+    .res-title.pass { color: var(--pass); }
+    .res-title.fail { color: var(--fail); }
+    .res-pct {
+      font-size: 3.8rem;
+      font-weight: 300;
+      letter-spacing: -2px;
+      color: #1c1917;
+      margin: 8px 0;
+      line-height: 1;
+    }
+    .res-detail {
+      font-size: .9rem;
+      color: var(--muted);
+      line-height: 1.65;
+      margin-bottom: 18px;
+      font-weight: 500;
+    }
+    .res-detail strong { color: var(--text); font-weight: 800; }
+
+    /* ---- Reflexión final ---- */
+    .res-reflexion {
+      background: linear-gradient(135deg, #fff7ed, #ffedd5);
+      border: 1px solid #fed7aa;
+      border-left: 4px solid var(--accent);
+      border-radius: 12px;
+      padding: 14px 16px;
+      margin-bottom: 22px;
+      text-align: left;
+      font-size: .88rem;
+      color: #292524;
+      line-height: 1.65;
+      font-style: italic;
+      font-weight: 500;
+    }
+    .res-reflexion::before {
+      content: "💡 Reflexión final";
+      display: block;
+      font-style: normal;
+      font-weight: 800;
+      font-size: .72rem;
+      letter-spacing: 1.5px;
+      text-transform: uppercase;
+      color: var(--accent);
+      margin-bottom: 6px;
+    }
+
+    /* ---- Credits button ---- */
+    .btn-credits {
+      background: none;
+      border: none;
+      color: var(--muted);
+      font-size: .72rem;
+      letter-spacing: .5px;
+      cursor: pointer;
+      padding: 4px 10px;
+      border-radius: 20px;
+      transition: color .2s, background .2s;
+      opacity: .8;
+      font-weight: 500;
+    }
+    .btn-credits:hover {
+      color: var(--accent);
+      background: rgba(234,88,12,.10);
+      opacity: 1;
+    }
+  </style>
+</head>
+<body>
+<div class="wrap">
+
+  <!-- Header -->
+  <div class="hdr">
+    <h1><em>Corrientes</em> Filosóficas</h1>
+    <p>Arrastra cada concepto hacia su definición correspondiente</p>
+  </div>
+
+  <!-- Stats -->
+  <div class="stats">
+    <div id="timer">5:00</div>
+    <div class="pairs-lbl">
+      Pares: <span class="num" id="cnt">0</span> / <span class="num" id="tot">0</span>
+    </div>
+  </div>
+
+  <!-- Botón de acción (sustituye al banner) -->
+  <div class="action-slot">
+    <button id="btn-action" class="btn btn-pri" onclick="handleAction()">▶ Iniciar</button>
+  </div>
+
+  <!-- Board -->
+  <div class="board">
+    <div>
+      <div class="col-hdr">📌 Conceptos</div>
+      <div id="terms-col"></div>
+    </div>
+    <div>
+      <div class="col-hdr">📖 Definiciones</div>
+      <div id="defs-col"></div>
+    </div>
+  </div>
+
+  <!-- Credits button -->
+  <div style="text-align:center; margin-top:4px;">
+    <button class="btn-credits" onclick="$('modal-credits').classList.add('show')">© Créditos</button>
+  </div>
+
+</div><!-- .wrap -->
+
+<!-- Credits Modal -->
+<div class="modal-bg" id="modal-credits" onclick="if(event.target===this)this.classList.remove('show')">
+  <div class="modal-box" style="max-width:340px;">
+    <div style="font-size:2rem;margin-bottom:8px;">🎓</div>
+    <div style="font-size:1.2rem;font-weight:700;color:var(--accent);margin-bottom:16px;letter-spacing:1px;">CRÉDITOS</div>
+    <div style="font-size:.85rem;color:var(--muted);line-height:1.8;margin-bottom:20px;">
+      <strong style="color:var(--text);">Corrientes Filosóficas</strong><br>
+      <strong style="color:var(--text);">Versión:</strong> 1.0<br>
+      <strong style="color:var(--text);">Diseño y desarrollo:</strong><br>
+      <span style="color:var(--text);">Juan Ernesto De Frías</span><br><br>
+      <span style="color:var(--text);">Certifico que el trabajo presentado es el resultado de un proceso de investigación, edición, curaduría, creación y esfuerzo.<br><br>La IA fue utilizada como herramienta de apoyo, no como sustituta de mi criterio. <br> Abacus AI · DEEPseek AI<br>dic.2026</span><br><br>
+      <em style="font-size:.78rem;">Actividad de aprendizaje interactivo<br>para el estudio de la Filosofía.</em>
+    </div>
+    <button class="btn btn-sec" style="font-size:.8rem;padding:8px 22px;" onclick="$('modal-credits').classList.remove('show')">Cerrar</button>
+  </div>
+</div>
+
+<!-- Result Modal -->
+<div class="modal-bg" id="modal">
+  <div class="modal-box">
+    <div class="res-emoji" id="r-emoji"></div>
+    <div class="res-title" id="r-title"></div>
+    <div class="res-pct"   id="r-pct"></div>
+    <div class="res-detail" id="r-detail"></div>
+
+    <!-- Reflexión final -->
+    <div class="res-reflexion">
+      Las corrientes filosóficas constituyen un diálogo histórico en el que cada una responde, corrige o transforma las preguntas sobre el conocimiento, la realidad y la sociedad.
+    </div>
+
+    <button class="btn btn-pri" onclick="closeModalAndReset()">↺ Jugar de nuevo</button>
+  </div>
+</div>
+
+<!-- ===================================================================
+     CONFIGURACIÓN — Edita sólo esta sección para personalizar el juego
+     =================================================================== -->
+<script>
+const TIMER_MINUTES  = 5;
+const PASS_THRESHOLD = 70;
+const WARN_SECS      = 30;
+
+const PAIRS = [
+  { term: "Idealismo",             definition: "Como cuando crees que el amor existe aunque nunca lo hayas visto: primero está la idea en tu mente y desde ella interpretas el mundo." },
+  { term: "Empirismo",             definition: "Como aprender a cocinar probando, quemándote y corrigiendo: solo sabes que la sal queda bien después de haberla probado muchas veces." },
+  { term: "Racionalismo",          definition: "Como resolver un sudoku sin adivinar: confías en la lógica y el cálculo, no en la corazonada ni en la experiencia." },
+  { term: "Existencialismo",       definition: "Como cuando terminas el colegio y nadie te dice qué hacer: tú eliges la carrera, asumes las consecuencias y te defines con esa decisión." },
+  { term: "Fenomenología",         definition: "Como cuando describes lo que sientes al ver una puesta de sol sin decir 'es bonita porque todos lo dicen': solo describes la experiencia tal como te llega." },
+  { term: "Positivismo",           definition: "Como cuando no crees en un remedio hasta ver el estudio clínico: si no hay datos, experimentos y evidencia medible, no lo das por cierto." },
+  { term: "Estructuralismo",       definition: "Como entender una palabra solo al ver la frase completa: 'banco' no significa lo mismo en el parque que en el banco del dinero." },
+  { term: "Escuela de Frankfurt",  definition: "Como cuando analizas una red social y descubres que no solo entretiene, sino que moldea lo que piensas y consumes: crítica para no ser manipulado." },
+];
+// ===================================================================
+
+/* ---------- State ---------- */
+let active    = false;
+let matched   = 0;
+let secsLeft  = 0;
+let tInterval = null;
+let dragId    = null;
+let ghost     = null;
+let gOffX     = 0, gOffY = 0;
+let sTerm = [], sDef = [];
+let btnMode = 'start';   // 'start' | 'reset'
+
+/* ---------- Helpers ---------- */
+const $ = id => document.getElementById(id);
+
+function shuffle(a) {
+  const b = [...a];
+  for (let i = b.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [b[i], b[j]] = [b[j], b[i]];
+  }
+  return b;
+}
+
+/* ---------- Build board ---------- */
+function buildBoard() {
+  sTerm = shuffle(PAIRS.map((p, i) => ({ id: i, term: p.term })));
+  sDef  = shuffle(PAIRS.map((p, i) => ({ id: i, def: p.definition })));
+  matched = 0;
+  $('cnt').textContent = 0;
+  $('tot').textContent = PAIRS.length;
+
+  /* Terms column */
+  const tc = $('terms-col');
+  tc.innerHTML = '';
+  sTerm.forEach(t => {
+    const el = document.createElement('div');
+    el.className  = 'chip' + (active ? '' : ' disabled');
+    el.id         = `t${t.id}`;
+    el.dataset.id = t.id;
+    el.textContent = t.term;
+    el.setAttribute('draggable', active ? 'true' : 'false');
+    if (active) attachTermEvents(el);
+    tc.appendChild(el);
+  });
+
+  /* Defs column */
+  const dc = $('defs-col');
+  dc.innerHTML = '';
+  sDef.forEach(d => {
+    const zone = document.createElement('div');
+    zone.className  = 'zone';
+    zone.id         = `z${d.id}`;
+    zone.dataset.id = d.id;
+
+    const slot = document.createElement('div');
+    slot.className  = 'slot';
+    slot.id         = `s${d.id}`;
+    slot.textContent = 'Suelta aquí';
+
+    const txt = document.createElement('div');
+    txt.className   = 'def-txt';
+    txt.textContent = d.def;
+
+    zone.append(slot, txt);
+    if (active) attachZoneEvents(zone);
+    dc.appendChild(zone);
+  });
+}
+
+function attachTermEvents(el) {
+  el.addEventListener('dragstart',  onDragStart);
+  el.addEventListener('dragend',    onDragEnd);
+  el.addEventListener('touchstart', onTouchStart, { passive: false });
+  el.addEventListener('touchmove',  onTouchMove,  { passive: false });
+  el.addEventListener('touchend',   onTouchEnd,   { passive: false });
+}
+function attachZoneEvents(zone) {
+  zone.addEventListener('dragover',  onDragOver);
+  zone.addEventListener('dragleave', onDragLeave);
+  zone.addEventListener('drop',      onDrop);
+}
+
+/* ---------- Desktop D&D ---------- */
+function onDragStart(e) {
+  if (!active) { e.preventDefault(); return; }
+  const el = e.currentTarget;
+  if (el.classList.contains('matched')) { e.preventDefault(); return; }
+  dragId = parseInt(el.dataset.id);
+  el.classList.add('dragging');
+  e.dataTransfer.effectAllowed = 'move';
+  e.dataTransfer.setData('text/plain', dragId);
+}
+function onDragEnd(e)   { e.currentTarget.classList.remove('dragging'); }
+function onDragOver(e)  {
+  if (!active) return;
+  e.preventDefault();
+  e.currentTarget.classList.add('hover');
+}
+function onDragLeave(e) { e.currentTarget.classList.remove('hover'); }
+function onDrop(e) {
+  e.preventDefault();
+  const zone = e.currentTarget;
+  zone.classList.remove('hover');
+  if (!active) return;
+  tryMatch(parseInt(e.dataTransfer.getData('text/plain')), zone);
+}
+
+/* ---------- Touch D&D ---------- */
+function onTouchStart(e) {
+  if (!active) return;
+  const el = e.currentTarget;
+  if (el.classList.contains('matched')) return;
+  e.preventDefault();
+  dragId = parseInt(el.dataset.id);
+  const t = e.touches[0];
+  const r = el.getBoundingClientRect();
+  gOffX = t.clientX - r.left;
+  gOffY = t.clientY - r.top;
+
+  ghost = el.cloneNode(true);
+  ghost.id = '';
+  ghost.className = 'chip ghost';
+  ghost.style.cssText = `width:${r.width}px; left:${t.clientX - gOffX}px; top:${t.clientY - gOffY}px;`;
+  document.body.appendChild(ghost);
+  el.classList.add('dragging');
+}
+
+function onTouchMove(e) {
+  if (!ghost) return;
+  e.preventDefault();
+  const t = e.touches[0];
+  ghost.style.left = (t.clientX - gOffX) + 'px';
+  ghost.style.top  = (t.clientY - gOffY) + 'px';
+
+  ghost.style.visibility = 'hidden';
+  const hit = document.elementFromPoint(t.clientX, t.clientY);
+  ghost.style.visibility = '';
+  document.querySelectorAll('.zone').forEach(z => z.classList.remove('hover'));
+  if (hit) {
+    const z = hit.closest('.zone');
+    if (z) z.classList.add('hover');
+  }
+}
+
+function onTouchEnd(e) {
+  if (dragId === null) return;
+  e.preventDefault();
+  const t = e.changedTouches[0];
+
+  if (ghost) { ghost.remove(); ghost = null; }
+  document.querySelectorAll('.zone').forEach(z => z.classList.remove('hover'));
+
+  const chip = $(`t${dragId}`);
+  if (chip) chip.classList.remove('dragging');
+
+  const hit = document.elementFromPoint(t.clientX, t.clientY);
+  if (hit && active) {
+    const z = hit.closest('.zone');
+    if (z) tryMatch(dragId, z);
+  }
+  dragId = null;
+}
+
+/* ---------- Match logic ---------- */
+function tryMatch(termId, zone) {
+  if (zone.classList.contains('ok')) return;
+  const defId = parseInt(zone.dataset.id);
+  const chip  = $(`t${termId}`);
+  if (!chip || chip.classList.contains('matched')) return;
+
+  if (termId === defId) {
+    const slot = $(`s${defId}`);
+    slot.textContent = PAIRS[termId].term;
+    slot.className   = 'slot filled';
+    zone.classList.add('ok');
+    chip.classList.add('matched');
+    matched++;
+    $('cnt').textContent = matched;
+    if (matched === PAIRS.length) setTimeout(endGame, 500);
+  } else {
+    zone.classList.remove('bad');
+    void zone.offsetWidth;
+    zone.classList.add('bad');
+    setTimeout(() => zone.classList.remove('bad'), 700);
+  }
+}
+
+/* ---------- Timer ---------- */
+function startTimer() {
+  secsLeft = TIMER_MINUTES * 60;
+  renderTimer();
+  tInterval = setInterval(() => {
+    secsLeft--;
+    renderTimer();
+    if (secsLeft <= WARN_SECS) $('timer').classList.add('warn');
+    if (secsLeft <= 0) { clearInterval(tInterval); tInterval = null; endGame(); }
+  }, 1000);
+}
+function renderTimer() {
+  const m = Math.floor(secsLeft / 60);
+  const s = secsLeft % 60;
+  $('timer').textContent = `${m}:${s.toString().padStart(2, '0')}`;
+}
+
+/* ---------- Botón dinámico ---------- */
+function setActionButton(mode) {
+  btnMode = mode;
+  const btn = $('btn-action');
+  if (mode === 'start') {
+    btn.textContent = '▶ Iniciar';
+    btn.className   = 'btn btn-pri';
+  } else {
+    btn.textContent = '↺ Reiniciar';
+    btn.className   = 'btn btn-sec';
+  }
+  btn.style.display = '';
+}
+
+function handleAction() {
+  if (btnMode === 'start') {
+    startGame();
+  } else {
+    resetGame();
+  }
+}
+
+/* ---------- Game control ---------- */
+function startGame() {
+  active = true;
+  $('timer').classList.remove('warn');
+  setActionButton('reset');   // el botón cambia a "Reiniciar" y permanece visible
+  buildBoard();
+  startTimer();
+}
+
+function resetGame() {
+  if (tInterval) { clearInterval(tInterval); tInterval = null; }
+  if (ghost)     { ghost.remove(); ghost = null; }
+  active  = false;
+  matched = 0;
+  dragId  = null;
+  $('modal').classList.remove('show');
+  $('timer').classList.remove('warn');
+  $('timer').textContent = `${TIMER_MINUTES}:00`;
+  setActionButton('start');
+  buildBoard();
+}
+
+function closeModalAndReset() {
+  resetGame();
+}
+
+function endGame() {
+  if (tInterval) { clearInterval(tInterval); tInterval = null; }
+  active = false;
+
+  const pct    = Math.round((matched / PAIRS.length) * 100);
+  const passed = pct >= PASS_THRESHOLD;
+
+  $('r-emoji').textContent = passed ? '🏆' : '📚';
+  $('r-title').textContent = passed ? '¡Aprobado!' : 'Reprobado';
+  $('r-title').className   = `res-title ${passed ? 'pass' : 'fail'}`;
+  $('r-pct').textContent   = `${pct}%`;
+  $('r-detail').innerHTML  =
+    `<strong>${matched}</strong> de <strong>${PAIRS.length}</strong> pares correctos.<br>` +
+    (passed
+      ? `¡Superaste el umbral del <strong>${PASS_THRESHOLD}%</strong>! 🎉`
+      : `Necesitas alcanzar el <strong>${PASS_THRESHOLD}%</strong> para aprobar.<br>¡Inténtalo de nuevo!`);
+
+  setActionButton('reset');
+
+  // ✅ Retraso de 2 segundos antes de mostrar el modal de resultados
+  setTimeout(() => {
+    $('modal').classList.add('show');
+  }, 2000);
+}
+
+/* ---------- Init ---------- */
+document.addEventListener('DOMContentLoaded', () => {
+  $('timer').textContent = `${TIMER_MINUTES}:00`;
+  $('tot').textContent   = PAIRS.length;
+  setActionButton('start');
+  buildBoard();
+});
+</script>
+</body>
+</html>
