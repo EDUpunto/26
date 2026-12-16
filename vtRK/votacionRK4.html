@@ -1,0 +1,863 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Votación Interactiva por Equipos</title>
+<script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.9.2/dist/confetti.browser.min.js"></script>
+<style>
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  :root {
+    --pastel-pink:#ffd6e0; --pastel-mint:#c8f0e0; --pastel-lavender:#d9ccff;
+    --pastel-peach:#ffe0c2; --pastel-yellow:#fff3b0; --pastel-sky:#cfe8ff;
+    --pastel-rose:#ffb3c6;
+    --text-dark:#4a3f55; --text-mid:#6b5c7a; --text-soft:#8a7f9a;
+    --card:rgba(255,255,255,0.85); --border:rgba(180,160,200,0.25);
+    --accent:#b8a0e8; --accent-strong:#9d7ce0;
+    --success:#8fd9b6; --danger:#ff9aa2; --gold:#f6c76a;
+  }
+  body {
+    margin:0; font-family:'Segoe UI',system-ui,sans-serif;
+    background: radial-gradient(circle at 15% 10%, #ffe6f0 0%, transparent 45%),
+                radial-gradient(circle at 85% 90%, #e0e8ff 0%, transparent 45%),
+                linear-gradient(160deg, #fdf6f0 0%, #f3ecff 55%, #f9f0ff 100%);
+    background-attachment: fixed;
+    color:var(--text-dark); min-height:100vh; padding:12px;
+  }
+  h1,h2,h3 { margin:0 0 10px; letter-spacing:.3px; color:var(--text-dark); }
+  h1 { font-weight:900; }
+  .container { max-width:920px; margin:0 auto; }
+  .card {
+    background:var(--card); backdrop-filter:blur(14px);
+    border-radius:20px; padding:18px; margin-bottom:14px;
+    border:1px solid var(--border);
+    box-shadow:0 8px 30px rgba(180,160,220,.18), inset 0 1px 0 rgba(255,255,255,.9);
+  }
+  button {
+    background:linear-gradient(135deg, var(--accent), var(--accent-strong));
+    color:#fff; border:none; padding:13px 20px; border-radius:12px;
+    font-size:16px; font-weight:800; cursor:pointer; width:100%; margin-top:8px;
+    box-shadow:0 6px 20px rgba(157,124,224,.35);
+    transition:transform .12s, box-shadow .2s, filter .2s;
+    position:relative; z-index:1;
+  }
+  button:active { transform:scale(.97); }
+  button:hover { filter:brightness(1.05); box-shadow:0 8px 26px rgba(157,124,224,.5); }
+  button.secondary {
+    background:linear-gradient(135deg, var(--pastel-sky), #a8cff5);
+    color:var(--text-dark); box-shadow:0 6px 20px rgba(168,207,245,.5);
+  }
+  button.danger {
+    background:linear-gradient(135deg, var(--pastel-rose), var(--danger));
+    color:#fff; box-shadow:0 6px 20px rgba(255,154,162,.45);
+  }
+  button.lime {
+    background:linear-gradient(135deg, var(--pastel-mint), var(--success));
+    color:#2a5a48; box-shadow:0 6px 20px rgba(143,217,182,.45);
+  }
+  button:disabled { background:#d8d0e0; opacity:.6; cursor:not-allowed; box-shadow:none; }
+  input, select {
+    width:100%; padding:12px 14px; border-radius:12px;
+    border:2px solid var(--border); font-size:16px; margin-top:6px;
+    background:#fff; color:var(--text-dark);
+    transition:border .2s, box-shadow .2s;
+  }
+  input:focus, select:focus {
+    outline:none; border-color:var(--accent);
+    box-shadow:0 0 0 4px rgba(184,160,232,.25);
+  }
+  label { display:block; margin-top:12px; font-weight:700; font-size:14px; color:var(--text-mid); }
+  .hidden { display:none !important; }
+
+  .team-badge {
+    display:inline-block; padding:6px 14px; border-radius:999px;
+    font-weight:900; font-size:14px; margin:4px;
+    box-shadow:0 2px 8px rgba(0,0,0,.08);
+    border:1px solid rgba(0,0,0,.05);
+  }
+  .ROJO     { background:linear-gradient(135deg,#ffb3ba,#ff9aa2); color:#7a2a35; }
+  .AZUL     { background:linear-gradient(135deg,#b8d8ff,#a0c4f0); color:#2a4a7a; }
+  .NARANJA  { background:linear-gradient(135deg,#ffd0a0,#ffb877); color:#7a4520; }
+  .VERDE    { background:linear-gradient(135deg,#c4eccb,#a4d8ad); color:#2a5a35; }
+  .AMARILLO { background:linear-gradient(135deg,#fff2b0,#f7dd85); color:#7a6520; }
+  .BLANCO   { background:linear-gradient(135deg,#ffffff,#ece6f5); color:#5a5068; border:1px solid #d8cfe8; }
+  .MORADO   { background:linear-gradient(135deg,#dcc8ff,#c4a8f0); color:#4a2a7a; }
+
+  .criterio-row {
+    display:flex; align-items:center; justify-content:space-between;
+    padding:10px 0; border-bottom:1px dashed rgba(180,160,200,.3);
+  }
+  .criterio-row:last-child { border-bottom:none; }
+  .criterio-name { font-size:13px; flex:1; padding-right:10px; font-weight:700; color:var(--text-mid); }
+  .stars { display:flex; gap:6px; }
+  .star {
+    width:44px; height:44px; border-radius:50%;
+    background:#f0ebfa; border:2px solid #d8cfe8;
+    display:flex; align-items:center; justify-content:center;
+    font-weight:900; font-size:18px; cursor:pointer; transition:all .2s;
+    color:var(--text-soft);
+  }
+  .star.active {
+    background:linear-gradient(135deg, var(--gold), #ffb84d);
+    color:#fff; border-color:var(--gold);
+    transform:scale(1.12);
+    box-shadow:0 0 16px rgba(246,199,106,.75);
+  }
+  .team-select-grid { display:grid; grid-template-columns:repeat(2,1fr); gap:12px; margin-top:10px; }
+  .team-option {
+    padding:18px; border-radius:14px; text-align:center; font-weight:900; font-size:15px;
+    cursor:pointer; border:3px solid transparent; transition:all .2s;
+  }
+  .team-option.selected {
+    border-color:var(--accent-strong); transform:scale(1.05);
+    box-shadow:0 0 22px rgba(157,124,224,.55);
+  }
+
+  #qrWrapper {
+    display:flex; justify-content:center; align-items:center;
+    padding:16px; background:#fff; border-radius:18px;
+    box-shadow:0 0 26px rgba(184,160,232,.35);
+    transition:all .25s; min-height:320px;
+    border:2px solid var(--pastel-lavender);
+  }
+  #qrWrapper svg { display:block; width:280px; height:280px; }
+  #qrWrapper.zoomed {
+    position:fixed; inset:0; z-index:9999; border-radius:0;
+    background:#fff; padding:4vh 4vw;
+  }
+  #qrWrapper.zoomed svg {
+    width:92vw; height:92vw; max-width:92vh; max-height:92vh;
+  }
+
+  .ranking-item {
+    display:flex; align-items:center; padding:12px 14px; margin:8px 0;
+    background:linear-gradient(90deg,#faf6ff,#f5efff);
+    border-radius:14px; border-left:4px solid var(--pastel-lavender);
+    transition:all .5s;
+  }
+  .ranking-item.top1 {
+    border-left-color:var(--gold);
+    box-shadow:0 0 18px rgba(246,199,106,.4);
+    background:linear-gradient(90deg,#fff9e6,#fff3cc);
+  }
+  .ranking-pos { font-size:22px; font-weight:900; width:44px; color:var(--accent-strong); }
+  .ranking-item.top1 .ranking-pos { color:#b8860b; }
+  .ranking-name { flex:1; font-weight:800; }
+  .ranking-score { font-size:20px; font-weight:900; color:#5a8a6a; }
+
+  .winner-box {
+    text-align:center; padding:24px; border-radius:20px; color:#6b4a00;
+    background:linear-gradient(135deg, #ffe9a8, #ffd978, #ffc94d);
+    box-shadow:0 0 36px rgba(246,199,106,.55);
+    animation:pulse 1.6s infinite;
+    border:2px solid #ffdd88;
+  }
+  @keyframes pulse { 0%,100%{transform:scale(1)} 50%{transform:scale(1.02)} }
+  .winner-box h1 { color:#6b4a00; font-size:40px; margin:6px 0; }
+
+  .bar-container { margin:6px 0; }
+  .bar-label { font-size:12px; margin-bottom:3px; display:flex; justify-content:space-between; color:var(--text-mid); font-weight:600; }
+  .bar-bg { background:#ede6f7; height:22px; border-radius:11px; overflow:hidden; }
+  .bar-fill { height:100%; border-radius:11px; transition:width .9s ease; }
+
+  .toast {
+    position:fixed; bottom:20px; left:50%; transform:translateX(-50%);
+    background:linear-gradient(135deg, var(--pastel-mint), var(--success));
+    color:#2a5a48; padding:12px 26px; border-radius:12px; font-weight:900;
+    z-index:10000; animation:slideUp .3s;
+    box-shadow:0 8px 26px rgba(143,217,182,.55);
+  }
+  @keyframes slideUp { from{bottom:-60px;opacity:0} to{bottom:20px;opacity:1} }
+
+  .tabs { display:flex; gap:8px; margin-bottom:14px; }
+  .tab {
+    flex:1; padding:11px; text-align:center; border-radius:12px;
+    background:#f0ebfa; cursor:pointer; font-weight:800; font-size:13px;
+    border:1px solid transparent; transition:all .2s; color:var(--text-mid);
+  }
+  .tab.active {
+    background:linear-gradient(135deg, var(--accent), var(--accent-strong));
+    color:#fff; box-shadow:0 4px 16px rgba(157,124,224,.4);
+  }
+  .info-small { font-size:12px; color:var(--text-soft); margin-top:6px; }
+
+  /* Botones separados verticalmente */
+  .btn-stack { display:flex; flex-direction:column; gap:12px; margin-top:18px; }
+  .btn-stack button { margin-top:0; }
+
+  table { width:100%; border-collapse:collapse; font-size:13px; margin-top:10px; }
+  th, td { padding:9px 8px; }
+  thead th {
+    background:#f0ebfa; font-size:11px; text-transform:uppercase;
+    letter-spacing:.5px; color:var(--text-mid);
+  }
+  tbody tr { border-bottom:1px solid rgba(180,160,200,.2); }
+  tbody td:last-child { font-weight:900; color:#5a8a6a; text-align:center; }
+
+  .home-title {
+    background:linear-gradient(90deg,#b8a0e8,#ffb3c6,#a8d8f0);
+    -webkit-background-clip:text; background-clip:text; color:transparent;
+  }
+</style>
+</head>
+<body>
+<div class="container">
+
+  <!-- ===== PANTALLA INICIO ===== -->
+  <div id="screen-home" class="card">
+    <h1 class="home-title">🗳️ Votación Interactiva</h1>
+    <p style="color:var(--text-mid);">Acceso del administrador:</p>
+    <button id="btnTeacher" onclick="showScreen('screen-teacher')">👨‍🏫 Docente (Administrador)</button>
+    <p class="info-small" style="margin-top:14px;text-align:center;">
+      Los estudiantes ingresan escaneando el código QR que se muestra en la pantalla del docente.
+    </p>
+  </div>
+
+  <!-- ===== PANTALLA DOCENTE ===== -->
+  <div id="screen-teacher" class="card hidden">
+    <div class="tabs">
+      <div class="tab active" data-tab="tab-config" onclick="switchTab('tab-config')">⚙️ Config</div>
+      <div class="tab" data-tab="tab-ranking" onclick="switchTab('tab-ranking')">🏆 Ranking</div>
+      <div class="tab" data-tab="tab-resumen" onclick="switchTab('tab-resumen')">📊 Resumen</div>
+    </div>
+
+    <div id="tab-config">
+      <h3>📱 Código QR para participar</h3>
+      <div id="qrWrapper" onclick="toggleQRZoom()"></div>
+      <p class="info-small">Toca el QR para ampliarlo / reducirlo</p>
+      <p class="info-small">URL: <span id="voteUrlDisplay" style="word-break:break-all;"></span></p>
+
+      <h3 style="margin-top:18px;">🛠️ Configuración</h3>
+      <label>Número de equipos (2-8):</label>
+      <input type="number" id="numTeams" min="2" max="8" value="7">
+      <label>Nombres de equipos (separados por coma):</label>
+      <input type="text" id="teamNames" value="ROJO,AZUL,NARANJA,VERDE,AMARILLO,BLANCO,MORADO">
+      <button class="lime" onclick="applyConfig()">Aplicar configuración</button>
+
+      <!-- Botones separados verticalmente -->
+      <div class="btn-stack">
+        <button class="secondary" onclick="showScreen('screen-home')">🏠 Inicio</button>
+        <button class="danger" onclick="resetSession()">🔄 Reiniciar sesión</button>
+      </div>
+    </div>
+
+    <div id="tab-ranking" class="hidden">
+      <h3>🏆 Ranking General (actualiza cada 3s)</h3>
+      <div id="rankingList"></div>
+      <h3 style="margin-top:16px;">📈 Gráfico por criterio</h3>
+      <div id="criteriaChart"></div>
+      <p class="info-small" id="voteCountInfo"></p>
+    </div>
+
+    <div id="tab-resumen" class="hidden">
+      <h3>📊 Pantalla Resumen</h3>
+      <div id="resumenContent"></div>
+      <button class="secondary" style="margin-top:14px;" onclick="sendResumenEmail()">📧 Enviar resumen por correo</button>
+      <p class="info-small">Se abrirá tu cliente de correo con el resumen; allí eliges el destinatario.</p>
+    </div>
+  </div>
+
+  <!-- ===== PANTALLA VOTACIÓN ===== -->
+  <div id="screen-vote" class="hidden">
+    <div id="vote-step1" class="card">
+      <h2>🎓 Identifícate</h2>
+      <label>Tu nombre (opcional):</label>
+      <input type="text" id="voterName" placeholder="Tu nombre">
+      <label style="margin-top:12px;">¿A qué equipo perteneces?</label>
+      <p class="info-small">No podrás votar por tu propio equipo.</p>
+      <div id="teamSelectGrid" class="team-select-grid"></div>
+      <button class="lime" onclick="confirmTeam()" style="margin-top:14px;">Continuar</button>
+    </div>
+
+    <div id="vote-step2" class="card hidden">
+      <h2>🗳️ Vota por los demás equipos</h2>
+      <p class="info-small">Tu equipo: <span id="myTeamDisplay" class="team-badge"></span></p>
+      <div id="voteTargets"></div>
+      <button class="lime" onclick="submitVotes()" id="submitVotesBtn" style="margin-top:16px;">✅ Enviar votos</button>
+      <p class="info-small" id="voteProgress"></p>
+    </div>
+
+    <div id="vote-step3" class="card hidden">
+      <h2>🎉 ¡Gracias por votar!</h2>
+      <p>Tu voto ha sido registrado.</p>
+      <button class="secondary" onclick="resetVoter()">Votar de nuevo (otro estudiante)</button>
+    </div>
+  </div>
+
+</div>
+
+<script>
+/* ================= ESTADO ================= */
+var CRITERIOS = [
+  { key:'dominio', label:'DOMINIO TEMÁTICO' },
+  { key:'tiempo', label:'ADMINISTRACIÓN DEL TIEMPO' },
+  { key:'veracidad', label:'VERACIDAD DE LAS INFORMACIONES' },
+  { key:'participacion', label:'PARTICIPACIÓN DE LOS INTEGRANTES' }
+];
+
+var state = {
+  teams:['ROJO','AZUL','NARANJA','VERDE','AMARILLO','BLANCO','MORADO'],
+  votes:{},
+  voterTeam:null,
+  voterName:'',
+  currentVotes:{},
+  voteCount:0,
+  rankingInterval:null,
+  audioCtx:null
+};
+
+function initVotes() {
+  state.votes = {};
+  state.teams.forEach(function(t) {
+    state.votes[t] = {};
+    CRITERIOS.forEach(function(c) { state.votes[t][c.key] = { sum:0, count:0 }; });
+  });
+  state.voteCount = 0;
+}
+
+/* ================= AUDIO (desbloqueo con primer clic) ================= */
+function ensureAudio() {
+  try {
+    if (!state.audioCtx) {
+      state.audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+    }
+    if (state.audioCtx.state === 'suspended') {
+      state.audioCtx.resume();
+    }
+  } catch (e) { console.warn('Audio no disponible', e); }
+}
+// Desbloquear audio con el primer toque/clic en cualquier parte
+document.addEventListener('click', ensureAudio, { once:true });
+document.addEventListener('touchstart', ensureAudio, { once:true });
+
+/* ================= NAVEGACIÓN ================= */
+function showScreen(id) {
+  ensureAudio();
+  ['screen-home','screen-teacher','screen-vote'].forEach(function(s) {
+    var el = document.getElementById(s);
+    if (el) el.classList.add('hidden');
+  });
+  var target = document.getElementById(id);
+  if (target) target.classList.remove('hidden');
+  if (id === 'screen-teacher') {
+    generateQR();
+    startRankingLoop();
+  } else {
+    stopRankingLoop();
+  }
+  if (id === 'screen-vote') {
+    document.getElementById('vote-step1').classList.remove('hidden');
+    document.getElementById('vote-step2').classList.add('hidden');
+    document.getElementById('vote-step3').classList.add('hidden');
+    renderTeamSelect(); // refresca equipos por si cambiaron
+  }
+}
+
+function switchTab(tabId) {
+  document.querySelectorAll('.tab').forEach(function(t) { t.classList.remove('active'); });
+  var activeTab = document.querySelector('[data-tab="' + tabId + '"]');
+  if (activeTab) activeTab.classList.add('active');
+  ['tab-config','tab-ranking','tab-resumen'].forEach(function(t) {
+    document.getElementById(t).classList.add('hidden');
+  });
+  document.getElementById(tabId).classList.remove('hidden');
+  if (tabId === 'tab-ranking') updateRanking();
+  if (tabId === 'tab-resumen') updateResumen();
+  // Asegurar que el loop de ranking esté activo en el panel docente
+  if (document.getElementById('screen-teacher').classList.contains('hidden') === false) {
+    startRankingLoop();
+  }
+}
+
+/* ================= CONFIG ================= */
+function applyConfig() {
+  var num = parseInt(document.getElementById('numTeams').value);
+  var names = document.getElementById('teamNames').value
+    .split(',').map(function(s) { return s.trim().toUpperCase(); })
+    .filter(function(s) { return s.length > 0; });
+  if (isNaN(num) || num < 2 || num > 8) { alert('Número de equipos debe ser entre 2 y 8'); return; }
+  if (names.length < num) { alert('Debes indicar al menos ' + num + ' nombres'); return; }
+
+  state.teams = names.slice(0, num);
+  // Sincronizar campo de texto con los equipos reales
+  document.getElementById('teamNames').value = state.teams.join(',');
+  document.getElementById('numTeams').value = state.teams.length;
+
+  initVotes();
+
+  // Resetear selección del votante si su equipo ya no existe
+  if (state.voterTeam && state.teams.indexOf(state.voterTeam) === -1) {
+    state.voterTeam = null;
+    state.currentVotes = {};
+  }
+
+  // Refrescar pantallas
+  renderTeamSelect();
+  if (state.voterTeam) {
+    // Si el estudiante ya estaba votando, regenerar los targets
+    renderVoteTargets();
+    var badge = document.getElementById('myTeamDisplay');
+    if (badge) {
+      badge.textContent = state.voterTeam;
+      badge.className = 'team-badge ' + state.voterTeam;
+    }
+  }
+  generateQR();
+  updateRanking();
+  updateResumen();
+  toast('✅ Configuración aplicada');
+}
+
+/* ================= QR ================= */
+function generateQR() {
+  var url = window.location.href.split('#')[0] + '#vote';
+  document.getElementById('voteUrlDisplay').textContent = url;
+  var wrapper = document.getElementById('qrWrapper');
+  wrapper.innerHTML = '';
+
+  if (typeof qrcode === 'undefined') {
+    wrapper.innerHTML = '<p style="color:#c00;padding:20px;text-align:center;">Librería QR no disponible. Verifica tu conexión.</p>';
+    return;
+  }
+
+  try {
+    var qr = qrcode(0, 'M');
+    qr.addData(url);
+    qr.make();
+    var svg = qr.createSvgTag({ cellSize: 8, margin: 2, scalable: true });
+    wrapper.innerHTML = svg;
+    var svgEl = wrapper.querySelector('svg');
+    if (svgEl) {
+      svgEl.setAttribute('width', '280');
+      svgEl.setAttribute('height', '280');
+      svgEl.style.width = '280px';
+      svgEl.style.height = '280px';
+    }
+  } catch (e) {
+    console.error('Error generando QR:', e);
+    wrapper.innerHTML = '<p style="color:#c00;padding:20px;text-align:center;">No se pudo generar el QR.</p>';
+  }
+}
+
+function toggleQRZoom() {
+  document.getElementById('qrWrapper').classList.toggle('zoomed');
+}
+
+/* ================= VOTACIÓN ================= */
+function renderTeamSelect() {
+  var grid = document.getElementById('teamSelectGrid');
+  if (!grid) return;
+  grid.innerHTML = '';
+  state.teams.forEach(function(t) {
+    var div = document.createElement('div');
+    div.className = 'team-option team-badge ' + t;
+    div.textContent = t;
+    if (state.voterTeam === t) div.classList.add('selected');
+    div.onclick = function() { selectVoterTeam(t, div); };
+    grid.appendChild(div);
+  });
+}
+
+function selectVoterTeam(team, el) {
+  document.querySelectorAll('.team-option').forEach(function(o) { o.classList.remove('selected'); });
+  el.classList.add('selected');
+  state.voterTeam = team;
+  ensureAudio();
+}
+
+function confirmTeam() {
+  if (!state.voterTeam) { alert('Selecciona tu equipo'); return; }
+  state.voterName = document.getElementById('voterName').value.trim();
+  renderVoteTargets();
+  document.getElementById('vote-step1').classList.add('hidden');
+  document.getElementById('vote-step2').classList.remove('hidden');
+  var badge = document.getElementById('myTeamDisplay');
+  badge.textContent = state.voterTeam;
+  badge.className = 'team-badge ' + state.voterTeam;
+  playSound('click');
+}
+
+function renderVoteTargets() {
+  var container = document.getElementById('voteTargets');
+  if (!container) return;
+  container.innerHTML = '';
+  state.currentVotes = {};
+  var targets = state.teams.filter(function(t) { return t !== state.voterTeam; });
+  if (targets.length === 0) {
+    container.innerHTML = '<p>No hay otros equipos para votar.</p>';
+    document.getElementById('submitVotesBtn').disabled = true;
+    return;
+  }
+  document.getElementById('submitVotesBtn').disabled = false;
+
+  targets.forEach(function(team) {
+    state.currentVotes[team] = {};
+    CRITERIOS.forEach(function(c) { state.currentVotes[team][c.key] = 0; });
+
+    var card = document.createElement('div');
+    card.style.cssText = 'background:#faf6ff;border-radius:14px;padding:14px;margin-bottom:12px;border:1px solid rgba(180,160,200,.25);';
+    card.innerHTML = '<h3 style="margin-bottom:8px;"><span class="team-badge ' + team + '">' + team + '</span></h3>';
+
+    CRITERIOS.forEach(function(c) {
+      var row = document.createElement('div');
+      row.className = 'criterio-row';
+      row.innerHTML = '<div class="criterio-name">' + c.label + '</div>';
+      var stars = document.createElement('div');
+      stars.className = 'stars';
+      for (var i = 1; i <= 3; i++) {
+        (function(val) {
+          var s = document.createElement('div');
+          s.className = 'star';
+          s.textContent = val;
+          s.onclick = function() {
+            state.currentVotes[team][c.key] = val;
+            var all = stars.querySelectorAll('.star');
+            for (var k = 0; k < all.length; k++) {
+              all[k].classList.toggle('active', k < val);
+            }
+            updateVoteProgress();
+            playSound('click');
+          };
+          stars.appendChild(s);
+        })(i);
+      }
+      row.appendChild(stars);
+      card.appendChild(row);
+    });
+    container.appendChild(card);
+  });
+  updateVoteProgress();
+}
+
+function updateVoteProgress() {
+  var total = 0, done = 0;
+  Object.values(state.currentVotes).forEach(function(tv) {
+    Object.values(tv).forEach(function(v) { total++; if (v > 0) done++; });
+  });
+  var el = document.getElementById('voteProgress');
+  if (el) el.textContent = '📝 ' + done + ' / ' + total + ' criterios calificados';
+}
+
+function submitVotes() {
+  ensureAudio();
+  var total = 0, done = 0;
+  Object.values(state.currentVotes).forEach(function(tv) {
+    Object.values(tv).forEach(function(v) { total++; if (v > 0) done++; });
+  });
+  if (done < total) {
+    if (!confirm('Faltan ' + (total - done) + ' criterios. ¿Enviar de todos modos?')) return;
+  }
+  Object.keys(state.currentVotes).forEach(function(team) {
+    if (team === state.voterTeam) return;
+    var crits = state.currentVotes[team];
+    Object.keys(crits).forEach(function(ck) {
+      var val = crits[ck];
+      if (val > 0) {
+        state.votes[team][ck].sum += val;
+        state.votes[team][ck].count += 1;
+      }
+    });
+  });
+  state.voteCount++;
+  checkConfetti();
+  document.getElementById('vote-step2').classList.add('hidden');
+  document.getElementById('vote-step3').classList.remove('hidden');
+  playSound('success');
+}
+
+function resetVoter() {
+  state.voterTeam = null;
+  state.voterName = '';
+  state.currentVotes = {};
+  document.getElementById('voterName').value = '';
+  document.querySelectorAll('.team-option').forEach(function(o) { o.classList.remove('selected'); });
+  document.getElementById('vote-step3').classList.add('hidden');
+  document.getElementById('vote-step1').classList.remove('hidden');
+}
+
+/* ================= RANKING ================= */
+function startRankingLoop() {
+  stopRankingLoop();
+  state.rankingInterval = setInterval(function() {
+    updateRanking();
+    updateResumen();
+  }, 3000);
+  updateRanking();
+  updateResumen();
+}
+function stopRankingLoop() {
+  if (state.rankingInterval) { clearInterval(state.rankingInterval); state.rankingInterval = null; }
+}
+
+function computeTeamScores() {
+  var result = {};
+  state.teams.forEach(function(t) {
+    var totalSum = 0, totalCount = 0;
+    var perCriterion = {};
+    CRITERIOS.forEach(function(c) {
+      var v = state.votes[t][c.key];
+      var avg = v.count > 0 ? v.sum / v.count : 0;
+      perCriterion[c.key] = avg;
+      totalSum += avg;
+      totalCount++;
+    });
+    var overall = totalCount > 0 ? totalSum / totalCount : 0;
+    result[t] = { overall: overall, perCriterion: perCriterion };
+  });
+  return result;
+}
+
+function teamColor(team) {
+  var map = {
+    ROJO:'#ff9aa2', AZUL:'#a0c4f0', NARANJA:'#ffb877',
+    VERDE:'#a4d8ad', AMARILLO:'#f7dd85', BLANCO:'#e0d8ec', MORADO:'#c4a8f0'
+  };
+  if (map[team]) return map[team];
+  var fallback = ['#ffb3c6','#b8d8ff','#ffd0a0','#c4eccb','#fff2b0','#e0d8ec','#dcc8ff','#a8d8f0'];
+  var h = 0;
+  for (var i = 0; i < team.length; i++) h = (h * 31 + team.charCodeAt(i)) % fallback.length;
+  return fallback[Math.abs(h)];
+}
+
+function updateRanking() {
+  var scores = computeTeamScores();
+  var sorted = Object.keys(scores).map(function(k) { return [k, scores[k]]; })
+    .sort(function(a,b) { return b[1].overall - a[1].overall; });
+
+  var list = document.getElementById('rankingList');
+  if (list) {
+    list.innerHTML = '';
+    sorted.forEach(function(pair, idx) {
+      var team = pair[0], data = pair[1];
+      var div = document.createElement('div');
+      div.className = 'ranking-item' + (idx === 0 && state.voteCount > 0 ? ' top1' : '');
+      div.innerHTML = '<div class="ranking-pos">' + (idx + 1) + '°</div>' +
+        '<div class="ranking-name"><span class="team-badge ' + team + '">' + team + '</span></div>' +
+        '<div class="ranking-score">' + data.overall.toFixed(2) + '</div>';
+      list.appendChild(div);
+    });
+  }
+
+  var info = document.getElementById('voteCountInfo');
+  if (info) info.textContent = '🗳️ Votos emitidos: ' + state.voteCount;
+
+  var chart = document.getElementById('criteriaChart');
+  if (chart) {
+    chart.innerHTML = '';
+    CRITERIOS.forEach(function(c) {
+      var critDiv = document.createElement('div');
+      critDiv.style.cssText = 'margin-bottom:16px;';
+      critDiv.innerHTML = '<div style="font-weight:800;margin-bottom:6px;font-size:13px;color:var(--text-mid);">' + c.label + '</div>';
+      state.teams.forEach(function(team) {
+        var val = scores[team].perCriterion[c.key];
+        var pct = (val / 3) * 100;
+        var row = document.createElement('div');
+        row.className = 'bar-container';
+        row.innerHTML = '<div class="bar-label"><span>' + team + '</span><span>' + val.toFixed(2) + '</span></div>' +
+          '<div class="bar-bg"><div class="bar-fill" style="width:' + pct + '%;background:linear-gradient(90deg,' + teamColor(team) + ',' + teamColor(team) + 'cc);"></div></div>';
+        critDiv.appendChild(row);
+      });
+      chart.appendChild(critDiv);
+    });
+  }
+}
+
+/* ================= RESUMEN ================= */
+function updateResumen() {
+  var scores = computeTeamScores();
+  var sorted = Object.keys(scores).map(function(k) { return [k, scores[k]]; })
+    .sort(function(a,b) { return b[1].overall - a[1].overall; });
+  var winner = sorted[0];
+  var content = document.getElementById('resumenContent');
+  if (!content) return;
+
+  var html = '';
+  if (state.voteCount === 0) {
+    html += '<p style="text-align:center;opacity:.8;">Aún no hay votos registrados.</p>';
+  } else {
+    html += '<div class="winner-box">' +
+      '<h2 style="color:#6b4a00;">🏆 EQUIPO GANADOR</h2>' +
+      '<h1>' + winner[0] + '</h1>' +
+      '<p style="font-size:20px;font-weight:900;margin:6px 0;">Promedio: ' + winner[1].overall.toFixed(2) + ' / 3</p>' +
+      '</div>';
+  }
+
+  html += '<h3 style="margin-top:20px;">📊 Promedio general por equipo</h3>';
+  sorted.forEach(function(pair, idx) {
+    var team = pair[0], data = pair[1];
+    var pct = (data.overall / 3) * 100;
+    var medal = idx === 0 ? '🥇' : idx === 1 ? '🥈' : idx === 2 ? '🥉' : '　';
+    html += '<div class="bar-container" style="margin-bottom:10px;">' +
+      '<div class="bar-label" style="font-size:14px;font-weight:800;"><span>' + medal + ' ' + team + '</span><span>' + data.overall.toFixed(2) + '</span></div>' +
+      '<div class="bar-bg" style="height:26px;"><div class="bar-fill" style="width:' + pct + '%;background:linear-gradient(90deg,' + teamColor(team) + ',' + teamColor(team) + 'aa);"></div></div>' +
+      '</div>';
+  });
+
+  html += '<h3 style="margin-top:20px;">📈 Comparativa por criterio</h3>';
+  CRITERIOS.forEach(function(c) {
+    html += '<div style="margin-bottom:16px;">' +
+      '<div style="font-weight:800;font-size:13px;color:var(--text-mid);margin-bottom:6px;">' + c.label + '</div>';
+    state.teams.forEach(function(team) {
+      var val = scores[team].perCriterion[c.key];
+      var pct = (val / 3) * 100;
+      html += '<div class="bar-container" style="margin:4px 0;">' +
+        '<div class="bar-label"><span>' + team + '</span><span>' + val.toFixed(2) + '</span></div>' +
+        '<div class="bar-bg" style="height:16px;"><div class="bar-fill" style="width:' + pct + '%;background:' + teamColor(team) + ';"></div></div>' +
+        '</div>';
+    });
+    html += '</div>';
+  });
+
+  html += '<h3 style="margin-top:16px;">📋 Tabla comparativa</h3>';
+  html += '<div style="overflow-x:auto;"><table><thead><tr><th style="text-align:left;">Equipo</th>';
+  CRITERIOS.forEach(function(c) { html += '<th>' + c.label.split(' ')[0] + '</th>'; });
+  html += '<th>Promedio</th></tr></thead><tbody>';
+  sorted.forEach(function(pair) {
+    var team = pair[0], data = pair[1];
+    html += '<tr><td style="text-align:left;"><span class="team-badge ' + team + '" style="font-size:11px;padding:4px 9px;">' + team + '</span></td>';
+    CRITERIOS.forEach(function(c) {
+      html += '<td style="text-align:center;">' + data.perCriterion[c.key].toFixed(2) + '</td>';
+    });
+    html += '<td>' + data.overall.toFixed(2) + '</td></tr>';
+  });
+  html += '</tbody></table></div>';
+  html += '<p class="info-small" style="margin-top:10px;">Total de votos emitidos: ' + state.voteCount + '</p>';
+
+  content.innerHTML = html;
+}
+
+function sendResumenEmail() {
+  var scores = computeTeamScores();
+  var sorted = Object.keys(scores).map(function(k) { return [k, scores[k]]; })
+    .sort(function(a,b) { return b[1].overall - a[1].overall; });
+  var winner = sorted[0];
+  var body = 'RESUMEN DE VOTACIÓN\n\n';
+  body += 'Ganador: ' + (winner ? winner[0] + ' (' + winner[1].overall.toFixed(2) + ' / 3)' : 'N/A') + '\n\n';
+  body += 'Detalle por equipo:\n';
+  sorted.forEach(function(pair, i) {
+    var team = pair[0], data = pair[1];
+    body += (i + 1) + '. ' + team + ': Promedio ' + data.overall.toFixed(2) + '\n';
+    CRITERIOS.forEach(function(c) {
+      body += '   - ' + c.label + ': ' + data.perCriterion[c.key].toFixed(2) + '\n';
+    });
+  });
+  body += '\nTotal de votos: ' + state.voteCount;
+  var subject = 'Resumen de Votación Interactiva';
+  var mailto = 'mailto:?subject=' + encodeURIComponent(subject) + '&body=' + encodeURIComponent(body);
+  window.location.href = mailto;
+}
+
+/* ================= CONFETTI + SONIDO ================= */
+function checkConfetti() {
+  if (state.voteCount > 0 && state.voteCount % 3 === 0) {
+    launchConfetti();
+    playSound('confetti');
+    toast('🎉 ¡' + state.voteCount + ' votos recibidos!');
+  }
+}
+
+function launchConfetti() {
+  if (typeof confetti === 'undefined') return;
+  var duration = 2000;
+  var end = Date.now() + duration;
+  (function frame() {
+    confetti({
+      particleCount: 6, angle: 60, spread: 55, origin: { x: 0 },
+      colors: ['#ffd6e0','#c8f0e0','#d9ccff','#ffe0c2','#fff3b0','#cfe8ff']
+    });
+    confetti({
+      particleCount: 6, angle: 120, spread: 55, origin: { x: 1 },
+      colors: ['#ffd6e0','#c8f0e0','#d9ccff','#ffe0c2','#fff3b0','#cfe8ff']
+    });
+    if (Date.now() < end) requestAnimationFrame(frame);
+  })();
+}
+
+function playSound(type) {
+  try {
+    ensureAudio();
+    if (!state.audioCtx) return;
+    var ctx = state.audioCtx;
+    var osc = ctx.createOscillator();
+    var gain = ctx.createGain();
+    osc.connect(gain);
+    gain.connect(ctx.destination);
+    var now = ctx.currentTime;
+    if (type === 'confetti') {
+      osc.type = 'triangle';
+      osc.frequency.setValueAtTime(523, now);
+      osc.frequency.setValueAtTime(659, now + 0.1);
+      osc.frequency.setValueAtTime(784, now + 0.2);
+      osc.frequency.setValueAtTime(1047, now + 0.3);
+      gain.gain.setValueAtTime(0.0001, now);
+      gain.gain.exponentialRampToValueAtTime(0.2, now + 0.02);
+      gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.7);
+      osc.start(now);
+      osc.stop(now + 0.75);
+    } else if (type === 'success') {
+      osc.type = 'sine';
+      osc.frequency.setValueAtTime(880, now);
+      osc.frequency.setValueAtTime(1320, now + 0.12);
+      gain.gain.setValueAtTime(0.0001, now);
+      gain.gain.exponentialRampToValueAtTime(0.18, now + 0.02);
+      gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.35);
+      osc.start(now);
+      osc.stop(now + 0.4);
+    } else {
+      // click suave
+      osc.type = 'square';
+      osc.frequency.setValueAtTime(660, now);
+      gain.gain.setValueAtTime(0.0001, now);
+      gain.gain.exponentialRampToValueAtTime(0.08, now + 0.01);
+      gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.08);
+      osc.start(now);
+      osc.stop(now + 0.1);
+    }
+  } catch (e) { console.warn('Audio no disponible', e); }
+}
+
+/* ================= UTILIDADES ================= */
+function toast(msg) {
+  var t = document.createElement('div');
+  t.className = 'toast';
+  t.textContent = msg;
+  document.body.appendChild(t);
+  setTimeout(function() { t.remove(); }, 2500);
+}
+
+function resetSession() {
+  if (!confirm('¿Reiniciar la sesión? Se borrarán todos los votos.')) return;
+  initVotes();
+  updateRanking();
+  updateResumen();
+  toast('Sesión reiniciada');
+}
+
+/* ================= INICIALIZACIÓN ================= */
+function initApp() {
+  try {
+    initVotes();
+    renderTeamSelect();
+    document.getElementById('screen-home').classList.remove('hidden');
+    document.getElementById('screen-teacher').classList.add('hidden');
+    document.getElementById('screen-vote').classList.add('hidden');
+    if (window.location.hash === '#vote') {
+      showScreen('screen-vote');
+    }
+    document.getElementById('teamNames').value = state.teams.join(',');
+    document.getElementById('numTeams').value = state.teams.length;
+  } catch (e) {
+    console.error('Error en initApp:', e);
+    alert('Error al iniciar la aplicación: ' + e.message);
+  }
+}
+
+if (document.readyState === 'loading') {
+  document.addEventListener('DOMContentLoaded', initApp);
+} else {
+  initApp();
+}
+</script>
+</body>
+</html>
