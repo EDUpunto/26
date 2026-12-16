@@ -253,6 +253,24 @@
     background:linear-gradient(135deg, #fff4e0, #ffe8c8);
     border-color:var(--pastel-peach);
   }
+
+  .sync-bar {
+    display:flex; justify-content:space-between; align-items:center;
+    margin-bottom:10px; padding:8px 12px; border-radius:10px;
+    background:#f0faf4; border:1px solid var(--success);
+    font-size:12px; color:#2a5a48; font-weight:700;
+  }
+  .sync-bar .sync-dot {
+    width:8px; height:8px; border-radius:50%; background:var(--success);
+    display:inline-block; margin-right:6px;
+    animation:blink 1.5s infinite;
+  }
+  @keyframes blink { 0%,100%{opacity:1} 50%{opacity:.3} }
+  .sync-bar .btn-mini {
+    width:auto; padding:5px 12px; font-size:11px; margin:0;
+    background:linear-gradient(135deg, var(--pastel-mint), var(--success));
+    color:#2a5a48; box-shadow:none;
+  }
 </style>
 </head>
 <body>
@@ -298,7 +316,7 @@
 
     <div id="tab-orden" class="hidden">
       <h3>🎬 Orden de presentación</h3>
-      <p class="info-small">Arrastra con las flechas para ordenar los grupos. Activa el grupo que está presentándose ahora. Los estudiantes solo podrán votar al grupo activo, y al enviar verán el siguiente en la lista.</p>
+      <p class="info-small">Arrastra con las flechas para ordenar los grupos. Activa el grupo que está presentándose ahora. Los estudiantes verán automáticamente el grupo activo (sincronización en vivo cada 1 segundo).</p>
 
       <div id="ordenList" style="margin-top:14px;"></div>
 
@@ -320,7 +338,15 @@
 
   <!-- ===== PANTALLA VOTACIÓN ===== -->
   <div id="screen-vote" class="hidden">
-    <!-- PASO 1: anonimato + seleccionar equipo -->
+    <!-- Barra de sincronización -->
+    <div class="card" style="padding:10px 14px;margin-bottom:10px;">
+      <div class="sync-bar" style="margin-bottom:0;background:transparent;border:none;padding:0;">
+        <span><span class="sync-dot"></span>Grupo en turno: <b id="syncActiveTeam">—</b></span>
+        <button class="btn-mini" onclick="forceSyncVote()">🔄 Actualizar</button>
+      </div>
+    </div>
+
+    <!-- PASO 1 -->
     <div id="vote-step1" class="card">
       <h2>🔒 Votación anónima</h2>
       <div class="anon-note">
@@ -335,7 +361,7 @@
       <button class="lime" onclick="confirmTeam()" style="margin-top:14px;">Continuar</button>
     </div>
 
-    <!-- PASO 2: votar SOLO al equipo activo -->
+    <!-- PASO 2 -->
     <div id="vote-step2" class="card hidden">
       <h2>🗳️ Vota al grupo en turno</h2>
       <div id="grupoActivoVoteBox"></div>
@@ -347,7 +373,7 @@
       <p class="info-small" id="voteProgress"></p>
     </div>
 
-    <!-- PASO 3: mostrar siguiente grupo -->
+    <!-- PASO 3 -->
     <div id="vote-step3" class="card hidden">
       <h2 style="text-align:center;">✅ Voto registrado</h2>
       <p style="text-align:center;color:var(--text-mid);">Gracias por tu voto anónimo.</p>
@@ -377,15 +403,55 @@ var state = {
   currentVotes:{},
   voteCount:0,
   rankingInterval:null,
-  audioCtx:null
+  syncInterval:null,
+  audioCtx:null,
+  lastSyncSnapshot:null
 };
 
+/* ================= PERSISTENCIA (localStorage) ================= */
+var LS_KEY = 'votacion_state_v1';
+
+function saveState() {
+  try {
+    var snapshot = {
+      teams: state.teams,
+      orden: state.orden,
+      activeTeam: state.activeTeam,
+      votes: state.votes,
+      voteCount: state.voteCount
+    };
+    localStorage.setItem(LS_KEY, JSON.stringify(snapshot));
+  } catch (e) { console.warn('No se pudo guardar estado', e); }
+}
+
+function loadState() {
+  try {
+    var raw = localStorage.getItem(LS_KEY);
+    if (!raw) return false;
+    var snapshot = JSON.parse(raw);
+    if (!snapshot || !snapshot.teams || !snapshot.teams.length) return false;
+    state.teams = snapshot.teams;
+    state.orden = snapshot.orden || snapshot.teams.slice();
+    state.activeTeam = snapshot.activeTeam || state.orden[0];
+    state.votes = snapshot.votes || {};
+    state.voteCount = snapshot.voteCount || 0;
+    ensureVotesForAll();
+    return true;
+  } catch (e) {
+    console.warn('No se pudo cargar estado', e);
+    return false;
+  }
+}
+
 function initState() {
-  state.orden = state.teams.slice();
-  state.activeTeam = state.orden[0] || null;
-  initVotes();
+  if (!loadState()) {
+    state.orden = state.teams.slice();
+    state.activeTeam = state.orden[0] || null;
+    initVotes();
+  }
   state.voterTeam = null;
   state.currentVotes = {};
+  state.lastSyncSnapshot = null;
 }
 
 function initVotes() {
@@ -425,6 +491,96 @@ function ensureAudio() {
 document.addEventListener('click', ensureAudio, { once:true });
 document.addEventListener('touchstart', ensureAudio, { once:true });
 
+/* ================= SINCRONIZACIÓN EN VIVO ================= */
+function startVoteSync() {
+  stopVoteSync();
+  state.syncInterval = setInterval(function() {
+    syncVoteScreen();
+  }, 1000);
+  syncVoteScreen();
+}
+
+function stopVoteSync() {
+  if (state.syncInterval) { clearInterval(state.syncInterval); state.syncInterval = null; }
+}
+
+function syncVoteScreen() {
+  // Recargar estado desde localStorage (por si el docente cambió algo en otra pestaña)
+  try {
+    var raw = localStorage.getItem(LS_KEY);
+    if (!raw) return;
+    var snapshot = JSON.parse(raw);
+    if (!snapshot) return;
+
+    var changed = false;
+    if (snapshot.activeTeam !== state.activeTeam) {
+      state.activeTeam = snapshot.activeTeam;
+      changed = true;
+    }
+    if (snapshot.orden && JSON.stringify(snapshot.orden) !== JSON.stringify(state.orden)) {
+      state.orden = snapshot.orden;
+      changed = true;
+    }
+    if (snapshot.teams && JSON.stringify(snapshot.teams) !== JSON.stringify(state.teams)) {
+      state.teams = snapshot.teams;
+      changed = true;
+    }
+    // Sincronizar votos (para ranking del docente, aunque el estudiante no lo usa)
+    if (snapshot.votes) state.votes = snapshot.votes;
+    if (typeof snapshot.voteCount === 'number') state.voteCount = snapshot.voteCount;
+
+    // Actualizar UI
+    updateSyncBar();
+    renderGrupoActivoBox();
+    if (changed) {
+      // Si el grupo activo cambió mientras el estudiante está votando, avisarle
+      if (isVotingInProgress()) {
+        showGroupChangedAlert();
+      }
+      renderTeamSelect();
+      renderGrupoActivoVoteBox();
+    }
+  } catch (e) {
+    // Silencioso
+  }
+}
+
+function updateSyncBar() {
+  var el = document.getElementById('syncActiveTeam');
+  if (el) el.textContent = state.activeTeam || '—';
+}
+
+function isVotingInProgress() {
+  var step2 = document.getElementById('vote-step2');
+  return step2 && !step2.classList.contains('hidden');
+}
+
+function showGroupChangedAlert() {
+  // Reiniciar el flujo para que el estudiante vote al nuevo grupo activo
+  if (state.currentVotes && Object.keys(state.currentVotes).length > 0) {
+    var yaVotado = false;
+    Object.values(state.currentVotes).forEach(function(tv) {
+      Object.values(tv).forEach(function(v) { if (v > 0) yaVotado = true; });
+    });
+    if (yaVotado) {
+      toast('🎬 El grupo en turno cambió. Vuelve a votar.');
+    }
+  }
+  // Resetear votante
+  state.voterTeam = null;
+  state.currentVotes = {};
+  document.querySelectorAll('.team-option').forEach(function(o) { o.classList.remove('selected'); });
+  document.getElementById('vote-step2').classList.add('hidden');
+  document.getElementById('vote-step3').classList.add('hidden');
+  document.getElementById('vote-step1').classList.remove('hidden');
+  renderGrupoActivoBox();
+}
+
+function forceSyncVote() {
+  syncVoteScreen();
+  toast('🔄 Sincronizado');
+}
+
 /* ================= NAVEGACIÓN ================= */
 function showScreen(id) {
   ensureAudio();
@@ -437,20 +593,24 @@ function showScreen(id) {
   if (id === 'screen-teacher') {
     generateQR();
     startRankingLoop();
+    stopVoteSync();
     renderOrden();
     updateRankingBars();
     updateResumen();
-  } else {
+  } else if (id === 'screen-vote') {
     stopRankingLoop();
-  }
-  if (id === 'screen-vote') {
+    startVoteSync();
+    state.voterTeam = null;
+    state.currentVotes = {};
     document.getElementById('vote-step1').classList.remove('hidden');
     document.getElementById('vote-step2').classList.add('hidden');
     document.getElementById('vote-step3').classList.add('hidden');
-    state.voterTeam = null;
-    state.currentVotes = {};
     renderTeamSelect();
     renderGrupoActivoBox();
+    updateSyncBar();
+  } else {
+    stopRankingLoop();
+    stopVoteSync();
   }
 }
 
@@ -501,6 +661,7 @@ function applyConfig() {
     state.currentVotes = {};
   }
 
+  saveState();
   renderTeamSelect();
   renderGrupoActivoBox();
   generateQR();
@@ -553,6 +714,7 @@ function moveOrden(idx, delta) {
   var temp = state.orden[idx];
   state.orden[idx] = state.orden[newIdx];
   state.orden[newIdx] = temp;
+  saveState();
   renderOrden();
 }
 
@@ -561,6 +723,7 @@ function activarGrupo(team) {
   state.activeTeam = team;
   state.voterTeam = null;
   state.currentVotes = {};
+  saveState();
   renderOrden();
   renderGrupoActivoBox();
   renderTeamSelect();
@@ -765,10 +928,10 @@ function submitVotes() {
     });
   });
   state.voteCount++;
+  saveState();
   checkConfetti();
   playSound('success');
 
-  // PASO 3: mostrar el siguiente grupo según la lista de ORDEN
   showNextGroupScreen();
 }
 
@@ -804,7 +967,7 @@ function resetVoter() {
   renderGrupoActivoBox();
 }
 
-/* ================= RANKING (solo barras de posiciones) ================= */
+/* ================= RANKING ================= */
 function startRankingLoop() {
   stopRankingLoop();
   state.rankingInterval = setInterval(function() {
@@ -1040,6 +1203,7 @@ function toast(msg) {
 function resetSession() {
   if (!confirm('¿Reiniciar la sesión? Se borrarán todos los votos.')) return;
   initVotes();
+  saveState();
   updateRankingBars();
   updateResumen();
   renderOrden();
@@ -1053,6 +1217,7 @@ function initApp() {
     renderTeamSelect();
     renderOrden();
     renderGrupoActivoBox();
+    updateSyncBar();
     document.getElementById('screen-home').classList.remove('hidden');
     document.getElementById('screen-teacher').classList.add('hidden');
     document.getElementById('screen-vote').classList.add('hidden');
