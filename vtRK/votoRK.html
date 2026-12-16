@@ -9,7 +9,6 @@
 <style>
   * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
   :root {
-    --bg1:#1a0033; --bg2:#3d0066; --bg3:#6a00b8;
     --neon-cyan:#00f0ff; --neon-magenta:#ff2bd6; --neon-lime:#b6ff00;
     --neon-amber:#ffb800; --neon-pink:#ff4d8d;
     --card:rgba(255,255,255,0.08); --border:rgba(255,255,255,0.18);
@@ -38,6 +37,7 @@
     font-size:16px; font-weight:800; cursor:pointer; width:100%; margin-top:8px;
     box-shadow:0 6px 22px rgba(255,43,214,.4);
     transition:transform .12s, box-shadow .2s, filter .2s;
+    position:relative; z-index:1;
   }
   button:active { transform:scale(.97); }
   button:hover { filter:brightness(1.1); box-shadow:0 8px 28px rgba(255,43,214,.6); }
@@ -106,21 +106,18 @@
     box-shadow:0 0 26px rgba(255,255,255,.65);
   }
 
-  /* QR */
   #qrWrapper {
     display:flex; justify-content:center; align-items:center;
     padding:16px; background:#fff; border-radius:18px;
     box-shadow:0 0 30px rgba(0,240,255,.45);
-    transition:all .25s;
+    transition:all .25s; min-height:320px;
   }
-  #qrWrapper svg, #qrWrapper img, #qrWrapper canvas {
-    display:block; width:280px; height:280px;
-  }
+  #qrWrapper svg { display:block; width:280px; height:280px; }
   #qrWrapper.zoomed {
     position:fixed; inset:0; z-index:9999; border-radius:0;
     background:#fff; padding:4vh 4vw;
   }
-  #qrWrapper.zoomed svg, #qrWrapper.zoomed img, #qrWrapper.zoomed canvas {
+  #qrWrapper.zoomed svg {
     width:92vw; height:92vw; max-width:92vh; max-height:92vh;
   }
 
@@ -148,10 +145,7 @@
   .bar-container { margin:6px 0; }
   .bar-label { font-size:12px; margin-bottom:3px; display:flex; justify-content:space-between; }
   .bar-bg { background:rgba(255,255,255,.12); height:22px; border-radius:11px; overflow:hidden; }
-  .bar-fill {
-    height:100%; border-radius:11px; transition:width .9s ease;
-    box-shadow:0 0 12px rgba(255,255,255,.25);
-  }
+  .bar-fill { height:100%; border-radius:11px; transition:width .9s ease; box-shadow:0 0 12px rgba(255,255,255,.25); }
 
   .toast {
     position:fixed; bottom:20px; left:50%; transform:translateX(-50%);
@@ -174,7 +168,6 @@
   .info-small { font-size:12px; opacity:.85; margin-top:6px; }
   .btn-row { display:flex; gap:8px; }
   .btn-row button { flex:1; }
-  .progress-note { font-size:12px; opacity:.9; margin-top:8px; text-align:center; font-weight:600; }
 
   table { width:100%; border-collapse:collapse; font-size:13px; margin-top:10px; }
   th, td { padding:9px 8px; }
@@ -190,8 +183,8 @@
   <div id="screen-home" class="card">
     <h1>🗳️ Votación Interactiva</h1>
     <p style="opacity:.9;">Selecciona tu rol:</p>
-    <button onclick="showScreen('screen-teacher')">👨‍🏫 Docente (Administrador)</button>
-    <button class="secondary" onclick="showScreen('screen-vote')">🎓 Estudiante (Votar)</button>
+    <button id="btnTeacher" onclick="showScreen('screen-teacher')">👨‍🏫 Docente (Administrador)</button>
+    <button id="btnStudent" class="secondary" onclick="showScreen('screen-vote')">🎓 Estudiante (Votar)</button>
   </div>
 
   <!-- ===== PANTALLA DOCENTE ===== -->
@@ -202,7 +195,6 @@
       <div class="tab" data-tab="tab-resumen" onclick="switchTab('tab-resumen')">📊 Resumen</div>
     </div>
 
-    <!-- TAB CONFIG -->
     <div id="tab-config">
       <h3>📱 Código QR para participar</h3>
       <div id="qrWrapper" onclick="toggleQRZoom()"></div>
@@ -224,7 +216,6 @@
       </div>
     </div>
 
-    <!-- TAB RANKING -->
     <div id="tab-ranking" class="hidden">
       <h3>🏆 Ranking General (actualiza cada 3s)</h3>
       <div id="rankingList"></div>
@@ -233,7 +224,6 @@
       <p class="info-small" id="voteCountInfo"></p>
     </div>
 
-    <!-- TAB RESUMEN -->
     <div id="tab-resumen" class="hidden">
       <h3>📊 Pantalla Resumen</h3>
       <div id="resumenContent"></div>
@@ -274,14 +264,14 @@
 
 <script>
 /* ================= ESTADO ================= */
-const CRITERIOS = [
+var CRITERIOS = [
   { key:'dominio', label:'DOMINIO TEMÁTICO' },
   { key:'tiempo', label:'ADMINISTRACIÓN DEL TIEMPO' },
   { key:'veracidad', label:'VERACIDAD DE LAS INFORMACIONES' },
   { key:'participacion', label:'PARTICIPACIÓN DE LOS INTEGRANTES' }
 ];
 
-let state = {
+var state = {
   teams:['ROJO','AZUL','NARANJA','VERDE','AMARILLO'],
   votes:{},
   voterTeam:null,
@@ -293,31 +283,42 @@ let state = {
 
 function initVotes() {
   state.votes = {};
-  state.teams.forEach(t => {
+  state.teams.forEach(function(t) {
     state.votes[t] = {};
-    CRITERIOS.forEach(c => { state.votes[t][c.key] = { sum:0, count:0 }; });
+    CRITERIOS.forEach(function(c) { state.votes[t][c.key] = { sum:0, count:0 }; });
   });
   state.voteCount = 0;
 }
 
 /* ================= NAVEGACIÓN ================= */
 function showScreen(id) {
-  ['screen-home','screen-teacher','screen-vote'].forEach(s =>
-    document.getElementById(s).classList.add('hidden'));
-  document.getElementById(id).classList.remove('hidden');
+  ['screen-home','screen-teacher','screen-vote'].forEach(function(s) {
+    var el = document.getElementById(s);
+    if (el) el.classList.add('hidden');
+  });
+  var target = document.getElementById(id);
+  if (target) target.classList.remove('hidden');
   if (id === 'screen-teacher') {
     generateQR();
     startRankingLoop();
   } else {
     stopRankingLoop();
   }
+  if (id === 'screen-vote') {
+    // Asegurar que el paso 1 esté visible
+    document.getElementById('vote-step1').classList.remove('hidden');
+    document.getElementById('vote-step2').classList.add('hidden');
+    document.getElementById('vote-step3').classList.add('hidden');
+  }
 }
 
 function switchTab(tabId) {
-  document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
-  document.querySelector(`[data-tab="${tabId}"]`).classList.add('active');
-  ['tab-config','tab-ranking','tab-resumen'].forEach(t =>
-    document.getElementById(t).classList.add('hidden'));
+  document.querySelectorAll('.tab').forEach(function(t) { t.classList.remove('active'); });
+  var activeTab = document.querySelector('[data-tab="' + tabId + '"]');
+  if (activeTab) activeTab.classList.add('active');
+  ['tab-config','tab-ranking','tab-resumen'].forEach(function(t) {
+    document.getElementById(t).classList.add('hidden');
+  });
   document.getElementById(tabId).classList.remove('hidden');
   if (tabId === 'tab-ranking') updateRanking();
   if (tabId === 'tab-resumen') updateResumen();
@@ -325,10 +326,11 @@ function switchTab(tabId) {
 
 /* ================= CONFIG ================= */
 function applyConfig() {
-  const num = parseInt(document.getElementById('numTeams').value);
-  const names = document.getElementById('teamNames').value
-    .split(',').map(s => s.trim().toUpperCase()).filter(Boolean);
-  if (num < 2 || num > 8) { alert('Número de equipos debe ser entre 2 y 8'); return; }
+  var num = parseInt(document.getElementById('numTeams').value);
+  var names = document.getElementById('teamNames').value
+    .split(',').map(function(s) { return s.trim().toUpperCase(); })
+    .filter(function(s) { return s.length > 0; });
+  if (isNaN(num) || num < 2 || num > 8) { alert('Número de equipos debe ser entre 2 y 8'); return; }
   if (names.length < num) { alert('Debes indicar al menos ' + num + ' nombres'); return; }
   state.teams = names.slice(0, num);
   initVotes();
@@ -339,23 +341,25 @@ function applyConfig() {
   toast('✅ Configuración aplicada');
 }
 
-/* ================= QR (qrcode-generator) ================= */
+/* ================= QR ================= */
 function generateQR() {
-  const url = window.location.href.split('#')[0] + '#vote';
+  var url = window.location.href.split('#')[0] + '#vote';
   document.getElementById('voteUrlDisplay').textContent = url;
-  const wrapper = document.getElementById('qrWrapper');
+  var wrapper = document.getElementById('qrWrapper');
   wrapper.innerHTML = '';
 
+  if (typeof qrcode === 'undefined') {
+    wrapper.innerHTML = '<p style="color:#c00;padding:20px;text-align:center;">Librería QR no disponible. Verifica tu conexión.</p>';
+    return;
+  }
+
   try {
-    // typeNumber 0 = auto, 'M' = corrección media
-    const qr = qrcode(0, 'M');
+    var qr = qrcode(0, 'M');
     qr.addData(url);
     qr.make();
-    // createSvgTag(cellSize, margin)
-    const svg = qr.createSvgTag({ cellSize: 8, margin: 2, scalable: true });
+    var svg = qr.createSvgTag({ cellSize: 8, margin: 2, scalable: true });
     wrapper.innerHTML = svg;
-    // Asegurar tamaño y estilos en el SVG
-    const svgEl = wrapper.querySelector('svg');
+    var svgEl = wrapper.querySelector('svg');
     if (svgEl) {
       svgEl.setAttribute('width', '280');
       svgEl.setAttribute('height', '280');
@@ -364,7 +368,7 @@ function generateQR() {
     }
   } catch (e) {
     console.error('Error generando QR:', e);
-    wrapper.innerHTML = '<p style="color:#c00;padding:20px;text-align:center;">No se pudo generar el QR. Verifica la URL.</p>';
+    wrapper.innerHTML = '<p style="color:#c00;padding:20px;text-align:center;">No se pudo generar el QR.</p>';
   }
 }
 
@@ -374,19 +378,20 @@ function toggleQRZoom() {
 
 /* ================= VOTACIÓN ================= */
 function renderTeamSelect() {
-  const grid = document.getElementById('teamSelectGrid');
+  var grid = document.getElementById('teamSelectGrid');
+  if (!grid) return;
   grid.innerHTML = '';
-  state.teams.forEach(t => {
-    const div = document.createElement('div');
+  state.teams.forEach(function(t) {
+    var div = document.createElement('div');
     div.className = 'team-option team-badge ' + t;
     div.textContent = t;
-    div.onclick = () => selectVoterTeam(t, div);
+    div.onclick = function() { selectVoterTeam(t, div); };
     grid.appendChild(div);
   });
 }
 
 function selectVoterTeam(team, el) {
-  document.querySelectorAll('.team-option').forEach(o => o.classList.remove('selected'));
+  document.querySelectorAll('.team-option').forEach(function(o) { o.classList.remove('selected'); });
   el.classList.add('selected');
   state.voterTeam = team;
 }
@@ -397,16 +402,16 @@ function confirmTeam() {
   renderVoteTargets();
   document.getElementById('vote-step1').classList.add('hidden');
   document.getElementById('vote-step2').classList.remove('hidden');
-  const badge = document.getElementById('myTeamDisplay');
+  var badge = document.getElementById('myTeamDisplay');
   badge.textContent = state.voterTeam;
   badge.className = 'team-badge ' + state.voterTeam;
 }
 
 function renderVoteTargets() {
-  const container = document.getElementById('voteTargets');
+  var container = document.getElementById('voteTargets');
   container.innerHTML = '';
   state.currentVotes = {};
-  const targets = state.teams.filter(t => t !== state.voterTeam);
+  var targets = state.teams.filter(function(t) { return t !== state.voterTeam; });
   if (targets.length === 0) {
     container.innerHTML = '<p>No hay otros equipos para votar.</p>';
     document.getElementById('submitVotesBtn').disabled = true;
@@ -414,31 +419,35 @@ function renderVoteTargets() {
   }
   document.getElementById('submitVotesBtn').disabled = false;
 
-  targets.forEach(team => {
+  targets.forEach(function(team) {
     state.currentVotes[team] = {};
-    CRITERIOS.forEach(c => { state.currentVotes[team][c.key] = 0; });
+    CRITERIOS.forEach(function(c) { state.currentVotes[team][c.key] = 0; });
 
-    const card = document.createElement('div');
+    var card = document.createElement('div');
     card.style.cssText = 'background:rgba(255,255,255,.06);border-radius:14px;padding:14px;margin-bottom:12px;border:1px solid rgba(255,255,255,.12);';
-    card.innerHTML = `<h3 style="margin-bottom:8px;"><span class="team-badge ${team}">${team}</span></h3>`;
+    card.innerHTML = '<h3 style="margin-bottom:8px;"><span class="team-badge ' + team + '">' + team + '</span></h3>';
 
-    CRITERIOS.forEach(c => {
-      const row = document.createElement('div');
+    CRITERIOS.forEach(function(c) {
+      var row = document.createElement('div');
       row.className = 'criterio-row';
-      row.innerHTML = `<div class="criterio-name">${c.label}</div>`;
-      const stars = document.createElement('div');
+      row.innerHTML = '<div class="criterio-name">' + c.label + '</div>';
+      var stars = document.createElement('div');
       stars.className = 'stars';
-      for (let i = 1; i <= 3; i++) {
-        const s = document.createElement('div');
-        s.className = 'star';
-        s.textContent = i;
-        s.onclick = () => {
-          state.currentVotes[team][c.key] = i;
-          stars.querySelectorAll('.star').forEach((x, idx) =>
-            x.classList.toggle('active', idx < i));
-          updateVoteProgress();
-        };
-        stars.appendChild(s);
+      for (var i = 1; i <= 3; i++) {
+        (function(val) {
+          var s = document.createElement('div');
+          s.className = 'star';
+          s.textContent = val;
+          s.onclick = function() {
+            state.currentVotes[team][c.key] = val;
+            var all = stars.querySelectorAll('.star');
+            for (var k = 0; k < all.length; k++) {
+              all[k].classList.toggle('active', k < val);
+            }
+            updateVoteProgress();
+          };
+          stars.appendChild(s);
+        })(i);
       }
       row.appendChild(stars);
       card.appendChild(row);
@@ -449,23 +458,27 @@ function renderVoteTargets() {
 }
 
 function updateVoteProgress() {
-  let total = 0, done = 0;
-  Object.values(state.currentVotes).forEach(tv =>
-    Object.values(tv).forEach(v => { total++; if (v > 0) done++; }));
-  document.getElementById('voteProgress').textContent =
-    `📝 ${done} / ${total} criterios calificados`;
+  var total = 0, done = 0;
+  Object.values(state.currentVotes).forEach(function(tv) {
+    Object.values(tv).forEach(function(v) { total++; if (v > 0) done++; });
+  });
+  var el = document.getElementById('voteProgress');
+  if (el) el.textContent = '📝 ' + done + ' / ' + total + ' criterios calificados';
 }
 
 function submitVotes() {
-  let total = 0, done = 0;
-  Object.values(state.currentVotes).forEach(tv =>
-    Object.values(tv).forEach(v => { total++; if (v > 0) done++; }));
+  var total = 0, done = 0;
+  Object.values(state.currentVotes).forEach(function(tv) {
+    Object.values(tv).forEach(function(v) { total++; if (v > 0) done++; });
+  });
   if (done < total) {
-    if (!confirm(`Faltan ${total - done} criterios. ¿Enviar de todos modos?`)) return;
+    if (!confirm('Faltan ' + (total - done) + ' criterios. ¿Enviar de todos modos?')) return;
   }
-  Object.entries(state.currentVotes).forEach(([team, crits]) => {
+  Object.keys(state.currentVotes).forEach(function(team) {
     if (team === state.voterTeam) return;
-    Object.entries(crits).forEach(([ck, val]) => {
+    var crits = state.currentVotes[team];
+    Object.keys(crits).forEach(function(ck) {
+      var val = crits[ck];
       if (val > 0) {
         state.votes[team][ck].sum += val;
         state.votes[team][ck].count += 1;
@@ -483,7 +496,7 @@ function resetVoter() {
   state.voterTeam = null;
   state.voterName = '';
   document.getElementById('voterName').value = '';
-  document.querySelectorAll('.team-option').forEach(o => o.classList.remove('selected'));
+  document.querySelectorAll('.team-option').forEach(function(o) { o.classList.remove('selected'); });
   document.getElementById('vote-step3').classList.add('hidden');
   document.getElementById('vote-step1').classList.remove('hidden');
 }
@@ -491,7 +504,7 @@ function resetVoter() {
 /* ================= RANKING ================= */
 function startRankingLoop() {
   stopRankingLoop();
-  state.rankingInterval = setInterval(() => {
+  state.rankingInterval = setInterval(function() {
     updateRanking();
     updateResumen();
   }, 3000);
@@ -499,144 +512,264 @@ function startRankingLoop() {
   updateResumen();
 }
 function stopRankingLoop() {
-  if (state.rankingInterval) clearInterval(state.rankingInterval);
+  if (state.rankingInterval) { clearInterval(state.rankingInterval); state.rankingInterval = null; }
 }
 
 function computeTeamScores() {
-  const result = {};
-  state.teams.forEach(t => {
-    let totalSum = 0, totalCount = 0;
-    const perCriterion = {};
-    CRITERIOS.forEach(c => {
-      const v = state.votes[t][c.key];
-      const avg = v.count > 0 ? v.sum / v.count : 0;
+  var result = {};
+  state.teams.forEach(function(t) {
+    var totalSum = 0, totalCount = 0;
+    var perCriterion = {};
+    CRITERIOS.forEach(function(c) {
+      var v = state.votes[t][c.key];
+      var avg = v.count > 0 ? v.sum / v.count : 0;
       perCriterion[c.key] = avg;
       totalSum += avg;
       totalCount++;
     });
-    const overall = totalCount > 0 ? totalSum / totalCount : 0;
-    result[t] = { overall, perCriterion };
+    var overall = totalCount > 0 ? totalSum / totalCount : 0;
+    result[t] = { overall: overall, perCriterion: perCriterion };
   });
   return result;
 }
 
 function teamColor(team) {
-  const map = {
+  var map = {
     ROJO:'#ff4d4d', AZUL:'#00b8ff', NARANJA:'#ff9500',
     VERDE:'#2ee66b', AMARILLO:'#ffe600'
   };
   if (map[team]) return map[team];
-  const fallback = ['#00f0ff','#ff2bd6','#b6ff00','#ffb800','#ff4d8d','#9b59ff','#00ffb3','#ff7a00'];
-  let h = 0; for (const ch of team) h = (h*31 + ch.charCodeAt(0)) % fallback.length;
+  var fallback = ['#00f0ff','#ff2bd6','#b6ff00','#ffb800','#ff4d8d','#9b59ff','#00ffb3','#ff7a00'];
+  var h = 0;
+  for (var i = 0; i < team.length; i++) h = (h * 31 + team.charCodeAt(i)) % fallback.length;
   return fallback[Math.abs(h)];
 }
 
 function updateRanking() {
-  const scores = computeTeamScores();
-  const sorted = Object.entries(scores).sort((a,b) => b[1].overall - a[1].overall);
+  var scores = computeTeamScores();
+  var sorted = Object.keys(scores).map(function(k) { return [k, scores[k]]; })
+    .sort(function(a,b) { return b[1].overall - a[1].overall; });
 
-  const list = document.getElementById('rankingList');
-  list.innerHTML = '';
-  sorted.forEach(([team, data], idx) => {
-    const div = document.createElement('div');
-    div.className = 'ranking-item' + (idx === 0 && state.voteCount > 0 ? ' top1' : '');
-    div.innerHTML = `
-      <div class="ranking-pos">${idx + 1}°</div>
-      <div class="ranking-name"><span class="team-badge ${team}">${team}</span></div>
-      <div class="ranking-score">${data.overall.toFixed(2)}</div>
-    `;
-    list.appendChild(div);
-  });
-
-  document.getElementById('voteCountInfo').textContent = `🗳️ Votos emitidos: ${state.voteCount}`;
-
-  const chart = document.getElementById('criteriaChart');
-  chart.innerHTML = '';
-  CRITERIOS.forEach(c => {
-    const critDiv = document.createElement('div');
-    critDiv.style.cssText = 'margin-bottom:16px;';
-    critDiv.innerHTML = `<div style="font-weight:800;margin-bottom:6px;font-size:13px;color:var(--neon-cyan);">${c.label}</div>`;
-    state.teams.forEach(team => {
-      const val = scores[team].perCriterion[c.key];
-      const pct = (val / 3) * 100;
-      const row = document.createElement('div');
-      row.className = 'bar-container';
-      row.innerHTML = `
-        <div class="bar-label"><span>${team}</span><span>${val.toFixed(2)}</span></div>
-        <div class="bar-bg"><div class="bar-fill" style="width:${pct}%;background:linear-gradient(90deg,${teamColor(team)},${teamColor(team)}cc);"></div></div>
-      `;
-      critDiv.appendChild(row);
+  var list = document.getElementById('rankingList');
+  if (list) {
+    list.innerHTML = '';
+    sorted.forEach(function(pair, idx) {
+      var team = pair[0], data = pair[1];
+      var div = document.createElement('div');
+      div.className = 'ranking-item' + (idx === 0 && state.voteCount > 0 ? ' top1' : '');
+      div.innerHTML = '<div class="ranking-pos">' + (idx + 1) + '°</div>' +
+        '<div class="ranking-name"><span class="team-badge ' + team + '">' + team + '</span></div>' +
+        '<div class="ranking-score">' + data.overall.toFixed(2) + '</div>';
+      list.appendChild(div);
     });
-    chart.appendChild(critDiv);
-  });
+  }
+
+  var info = document.getElementById('voteCountInfo');
+  if (info) info.textContent = '🗳️ Votos emitidos: ' + state.voteCount;
+
+  var chart = document.getElementById('criteriaChart');
+  if (chart) {
+    chart.innerHTML = '';
+    CRITERIOS.forEach(function(c) {
+      var critDiv = document.createElement('div');
+      critDiv.style.cssText = 'margin-bottom:16px;';
+      critDiv.innerHTML = '<div style="font-weight:800;margin-bottom:6px;font-size:13px;color:var(--neon-cyan);">' + c.label + '</div>';
+      state.teams.forEach(function(team) {
+        var val = scores[team].perCriterion[c.key];
+        var pct = (val / 3) * 100;
+        var row = document.createElement('div');
+        row.className = 'bar-container';
+        row.innerHTML = '<div class="bar-label"><span>' + team + '</span><span>' + val.toFixed(2) + '</span></div>' +
+          '<div class="bar-bg"><div class="bar-fill" style="width:' + pct + '%;background:linear-gradient(90deg,' + teamColor(team) + ',' + teamColor(team) + 'cc);"></div></div>';
+        critDiv.appendChild(row);
+      });
+      chart.appendChild(critDiv);
+    });
+  }
 }
 
-/* ================= RESUMEN (CON GRÁFICA DE BARRAS) ================= */
+/* ================= RESUMEN ================= */
 function updateResumen() {
-  const scores = computeTeamScores();
-  const sorted = Object.entries(scores).sort((a,b) => b[1].overall - a[1].overall);
-  const winner = sorted[0];
-  const content = document.getElementById('resumenContent');
+  var scores = computeTeamScores();
+  var sorted = Object.keys(scores).map(function(k) { return [k, scores[k]]; })
+    .sort(function(a,b) { return b[1].overall - a[1].overall; });
+  var winner = sorted[0];
+  var content = document.getElementById('resumenContent');
+  if (!content) return;
 
-  let html = '';
+  var html = '';
   if (state.voteCount === 0) {
     html += '<p style="text-align:center;opacity:.8;">Aún no hay votos registrados.</p>';
   } else {
-    html += `<div class="winner-box">
-      <h2 style="color:#1a0033;">🏆 EQUIPO GANADOR</h2>
-      <h1>${winner[0]}</h1>
-      <p style="font-size:20px;font-weight:900;margin:6px 0;">Promedio: ${winner[1].overall.toFixed(2)} / 3</p>
-    </div>`;
+    html += '<div class="winner-box">' +
+      '<h2 style="color:#1a0033;">🏆 EQUIPO GANADOR</h2>' +
+      '<h1>' + winner[0] + '</h1>' +
+      '<p style="font-size:20px;font-weight:900;margin:6px 0;">Promedio: ' + winner[1].overall.toFixed(2) + ' / 3</p>' +
+      '</div>';
   }
 
-  // GRÁFICA DE BARRAS: promedio general por equipo
+  // Gráfica de barras: promedio general
   html += '<h3 style="margin-top:20px;">📊 Promedio general por equipo</h3>';
-  html += '<div id="resumenBars">';
-  const maxScore = 3;
-  sorted.forEach(([team, data], idx) => {
-    const pct = (data.overall / maxScore) * 100;
-    const medal = idx === 0 ? '🥇' : idx === 1 ? '🥈' : idx === 2 ? '🥉' : '　';
-    html += `<div class="bar-container" style="margin-bottom:10px;">
-      <div class="bar-label" style="font-size:14px;font-weight:800;">
-        <span>${medal} ${team}</span><span>${data.overall.toFixed(2)}</span>
-      </div>
-      <div class="bar-bg" style="height:26px;">
-        <div class="bar-fill" style="width:${pct}%;background:linear-gradient(90deg,${teamColor(team)},${teamColor(team)}aa);"></div>
-      </div>
-    </div>`;
+  sorted.forEach(function(pair, idx) {
+    var team = pair[0], data = pair[1];
+    var pct = (data.overall / 3) * 100;
+    var medal = idx === 0 ? '🥇' : idx === 1 ? '🥈' : idx === 2 ? '🥉' : '　';
+    html += '<div class="bar-container" style="margin-bottom:10px;">' +
+      '<div class="bar-label" style="font-size:14px;font-weight:800;"><span>' + medal + ' ' + team + '</span><span>' + data.overall.toFixed(2) + '</span></div>' +
+      '<div class="bar-bg" style="height:26px;"><div class="bar-fill" style="width:' + pct + '%;background:linear-gradient(90deg,' + teamColor(team) + ',' + teamColor(team) + 'aa);"></div></div>' +
+      '</div>';
   });
-  html += '</div>';
 
-  // GRÁFICA DE BARRAS AGRUPADA por criterio
+  // Gráfica de barras por criterio
   html += '<h3 style="margin-top:20px;">📈 Comparativa por criterio</h3>';
-  CRITERIOS.forEach(c => {
-    html += `<div style="margin-bottom:16px;">
-      <div style="font-weight:800;font-size:13px;color:var(--neon-cyan);margin-bottom:6px;">${c.label}</div>`;
-    state.teams.forEach(team => {
-      const val = scores[team].perCriterion[c.key];
-      const pct = (val / 3) * 100;
-      html += `<div class="bar-container" style="margin:4px 0;">
-        <div class="bar-label"><span>${team}</span><span>${val.toFixed(2)}</span></div>
-        <div class="bar-bg" style="height:16px;">
-          <div class="bar-fill" style="width:${pct}%;background:${teamColor(team)};"></div>
-        </div>
-      </div>`;
+  CRITERIOS.forEach(function(c) {
+    html += '<div style="margin-bottom:16px;">' +
+      '<div style="font-weight:800;font-size:13px;color:var(--neon-cyan);margin-bottom:6px;">' + c.label + '</div>';
+    state.teams.forEach(function(team) {
+      var val = scores[team].perCriterion[c.key];
+      var pct = (val / 3) * 100;
+      html += '<div class="bar-container" style="margin:4px 0;">' +
+        '<div class="bar-label"><span>' + team + '</span><span>' + val.toFixed(2) + '</span></div>' +
+        '<div class="bar-bg" style="height:16px;"><div class="bar-fill" style="width:' + pct + '%;background:' + teamColor(team) + ';"></div></div>' +
+        '</div>';
     });
-    html += `</div>`;
+    html += '</div>';
   });
 
-  // TABLA
+  // Tabla
   html += '<h3 style="margin-top:16px;">📋 Tabla comparativa</h3>';
   html += '<div style="overflow-x:auto;"><table><thead><tr><th style="text-align:left;">Equipo</th>';
-  CRITERIOS.forEach(c => html += `<th>${c.label.split(' ')[0]}</th>`);
+  CRITERIOS.forEach(function(c) { html += '<th>' + c.label.split(' ')[0] + '</th>'; });
   html += '<th>Promedio</th></tr></thead><tbody>';
-  sorted.forEach(([team, data]) => {
-    html += `<tr>
-      <td style="text-align:left;"><span class="team-badge ${team}" style="font-size:11px;padding:4px 9px;">${team}</span></td>`;
-    CRITERIOS.forEach(c => {
-      html += `<td style="text-align:center;">${data.perCriterion[c.key].toFixed(2)}</td>`;
+  sorted.forEach(function(pair) {
+    var team = pair[0], data = pair[1];
+    html += '<tr><td style="text-align:left;"><span class="team-badge ' + team + '" style="font-size:11px;padding:4px 9px;">' + team + '</span></td>';
+    CRITERIOS.forEach(function(c) {
+      html += '<td style="text-align:center;">' + data.perCriterion[c.key].toFixed(2) + '</td>';
     });
-    html += `<td>${data.overall.toFixed(2)}</td></tr>`;
+    html += '<td>' + data.overall.toFixed(2) + '</td></tr>';
   });
   html += '</tbody></table></div>';
-  html += `<p class="info
+  html += '<p class="info-small" style="margin-top:10px;">Total de votos emitidos: ' + state.voteCount + '</p>';
+
+  content.innerHTML = html;
+}
+
+function sendResumenEmail() {
+  var email = document.getElementById('teacherEmail').value.trim();
+  if (!email) { alert('Ingresa el correo del docente en Configuración'); return; }
+  var scores = computeTeamScores();
+  var sorted = Object.keys(scores).map(function(k) { return [k, scores[k]]; })
+    .sort(function(a,b) { return b[1].overall - a[1].overall; });
+  var winner = sorted[0];
+  var body = 'RESUMEN DE VOTACIÓN\n\n';
+  body += 'Ganador: ' + (winner ? winner[0] + ' (' + winner[1].overall.toFixed(2) + ' / 3)' : 'N/A') + '\n\n';
+  body += 'Detalle por equipo:\n';
+  sorted.forEach(function(pair, i) {
+    var team = pair[0], data = pair[1];
+    body += (i + 1) + '. ' + team + ': Promedio ' + data.overall.toFixed(2) + '\n';
+    CRITERIOS.forEach(function(c) {
+      body += '   - ' + c.label + ': ' + data.perCriterion[c.key].toFixed(2) + '\n';
+    });
+  });
+  body += '\nTotal de votos: ' + state.voteCount;
+  var subject = 'Resumen de Votación Interactiva';
+  var mailto = 'mailto:' + encodeURIComponent(email) + '?subject=' + encodeURIComponent(subject) + '&body=' + encodeURIComponent(body);
+  window.location.href = mailto;
+}
+
+/* ================= CONFETTI + SONIDO ================= */
+function checkConfetti() {
+  if (state.voteCount > 0 && state.voteCount % 3 === 0) {
+    launchConfetti();
+    playSound('confetti');
+    toast('🎉 ¡' + state.voteCount + ' votos recibidos!');
+  }
+}
+
+function launchConfetti() {
+  if (typeof confetti === 'undefined') return;
+  var duration = 2000;
+  var end = Date.now() + duration;
+  (function frame() {
+    confetti({ particleCount: 6, angle: 60, spread: 55, origin: { x: 0 } });
+    confetti({ particleCount: 6, angle: 120, spread: 55, origin: { x: 1 } });
+    if (Date.now() < end) requestAnimationFrame(frame);
+  })();
+}
+
+function playSound(type) {
+  try {
+    var ctx = new (window.AudioContext || window.webkitAudioContext)();
+    var osc = ctx.createOscillator();
+    var gain = ctx.createGain();
+    osc.connect(gain);
+    gain.connect(ctx.destination);
+    if (type === 'confetti') {
+      osc.type = 'triangle';
+      osc.frequency.setValueAtTime(523, ctx.currentTime);
+      osc.frequency.setValueAtTime(659, ctx.currentTime + 0.1);
+      osc.frequency.setValueAtTime(784, ctx.currentTime + 0.2);
+      gain.gain.setValueAtTime(0.15, ctx.currentTime);
+      gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.5);
+      osc.start(ctx.currentTime);
+      osc.stop(ctx.currentTime + 0.5);
+    } else {
+      osc.type = 'sine';
+      osc.frequency.setValueAtTime(880, ctx.currentTime);
+      gain.gain.setValueAtTime(0.1, ctx.currentTime);
+      gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.3);
+      osc.start(ctx.currentTime);
+      osc.stop(ctx.currentTime + 0.3);
+    }
+  } catch (e) { console.warn('Audio no disponible', e); }
+}
+
+/* ================= UTILIDADES ================= */
+function toast(msg) {
+  var t = document.createElement('div');
+  t.className = 'toast';
+  t.textContent = msg;
+  document.body.appendChild(t);
+  setTimeout(function() { t.remove(); }, 2500);
+}
+
+function resetSession() {
+  if (!confirm('¿Reiniciar la sesión? Se borrarán todos los votos.')) return;
+  initVotes();
+  updateRanking();
+  updateResumen();
+  toast('Sesión reiniciada');
+}
+
+/* ================= INICIALIZACIÓN ================= */
+function initApp() {
+  try {
+    initVotes();
+    renderTeamSelect();
+    // Asegurar que la pantalla de inicio sea visible al arrancar
+    document.getElementById('screen-home').classList.remove('hidden');
+    document.getElementById('screen-teacher').classList.add('hidden');
+    document.getElementById('screen-vote').classList.add('hidden');
+    // Si la URL trae #vote, ir directo a votación
+    if (window.location.hash === '#vote') {
+      showScreen('screen-vote');
+    }
+    // Auto-aplicar config inicial
+    document.getElementById('teamNames').value = state.teams.join(',');
+    document.getElementById('numTeams').value = state.teams.length;
+  } catch (e) {
+    console.error('Error en initApp:', e);
+    alert('Error al iniciar la aplicación: ' + e.message);
+  }
+}
+
+// Ejecutar cuando el DOM esté listo
+if (document.readyState === 'loading') {
+  document.addEventListener('DOMContentLoaded', initApp);
+} else {
+  initApp();
+}
+</script>
+</body>
+</html>
