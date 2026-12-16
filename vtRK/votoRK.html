@@ -9,25 +9,13 @@
 <style>
   * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
   :root {
-    --bg-cream:#fdf6f0;
-    --bg-lavender:#f3ecff;
-    --pastel-pink:#ffd6e0;
-    --pastel-mint:#c8f0e0;
-    --pastel-lavender:#d9ccff;
-    --pastel-peach:#ffe0c2;
-    --pastel-yellow:#fff3b0;
-    --pastel-sky:#cfe8ff;
+    --pastel-pink:#ffd6e0; --pastel-mint:#c8f0e0; --pastel-lavender:#d9ccff;
+    --pastel-peach:#ffe0c2; --pastel-yellow:#fff3b0; --pastel-sky:#cfe8ff;
     --pastel-rose:#ffb3c6;
-    --text-dark:#4a3f55;
-    --text-mid:#6b5c7a;
-    --text-soft:#8a7f9a;
-    --card:rgba(255,255,255,0.85);
-    --border:rgba(180,160,200,0.25);
-    --accent:#b8a0e8;
-    --accent-strong:#9d7ce0;
-    --success:#8fd9b6;
-    --danger:#ff9aa2;
-    --gold:#f6c76a;
+    --text-dark:#4a3f55; --text-mid:#6b5c7a; --text-soft:#8a7f9a;
+    --card:rgba(255,255,255,0.85); --border:rgba(180,160,200,0.25);
+    --accent:#b8a0e8; --accent-strong:#9d7ce0;
+    --success:#8fd9b6; --danger:#ff9aa2; --gold:#f6c76a;
   }
   body {
     margin:0; font-family:'Segoe UI',system-ui,sans-serif;
@@ -58,8 +46,7 @@
   button:hover { filter:brightness(1.05); box-shadow:0 8px 26px rgba(157,124,224,.5); }
   button.secondary {
     background:linear-gradient(135deg, var(--pastel-sky), #a8cff5);
-    color:var(--text-dark);
-    box-shadow:0 6px 20px rgba(168,207,245,.5);
+    color:var(--text-dark); box-shadow:0 6px 20px rgba(168,207,245,.5);
   }
   button.danger {
     background:linear-gradient(135deg, var(--pastel-rose), var(--danger));
@@ -70,13 +57,14 @@
     color:#2a5a48; box-shadow:0 6px 20px rgba(143,217,182,.45);
   }
   button:disabled { background:#d8d0e0; opacity:.6; cursor:not-allowed; box-shadow:none; }
-  input, select {
+  input, select, textarea {
     width:100%; padding:12px 14px; border-radius:12px;
-    border:2px solid var(--border);
-    font-size:16px; margin-top:6px; background:#fff; color:var(--text-dark);
+    border:2px solid var(--border); font-size:16px; margin-top:6px;
+    background:#fff; color:var(--text-dark);
     transition:border .2s, box-shadow .2s;
+    font-family:inherit;
   }
-  input:focus, select:focus {
+  input:focus, select:focus, textarea:focus {
     outline:none; border-color:var(--accent);
     box-shadow:0 0 0 4px rgba(184,160,232,.25);
   }
@@ -194,8 +182,9 @@
     color:#fff; box-shadow:0 4px 16px rgba(157,124,224,.4);
   }
   .info-small { font-size:12px; color:var(--text-soft); margin-top:6px; }
-  .btn-row { display:flex; gap:8px; }
-  .btn-row button { flex:1; }
+
+  .btn-stack { display:flex; flex-direction:column; gap:12px; margin-top:18px; }
+  .btn-stack button { margin-top:0; }
 
   table { width:100%; border-collapse:collapse; font-size:13px; margin-top:10px; }
   th, td { padding:9px 8px; }
@@ -210,12 +199,48 @@
     background:linear-gradient(90deg,#b8a0e8,#ffb3c6,#a8d8f0);
     -webkit-background-clip:text; background-clip:text; color:transparent;
   }
+
+  .momento-item {
+    display:flex; align-items:center; gap:10px; padding:10px 12px; margin:6px 0;
+    background:#faf6ff; border-radius:12px; border:1px solid var(--border);
+  }
+  .momento-item.active {
+    background:linear-gradient(90deg,#e8f8f0,#d4f0e2);
+    border-color:var(--success);
+    box-shadow:0 0 14px rgba(143,217,182,.45);
+  }
+  .momento-name { flex:1; font-weight:800; }
+  .momento-status {
+    font-size:11px; font-weight:900; padding:4px 10px; border-radius:999px;
+    background:#e8e0f5; color:var(--text-mid);
+  }
+  .momento-item.active .momento-status {
+    background:var(--success); color:#fff;
+  }
+  .momento-actions { display:flex; gap:6px; }
+  .momento-actions button {
+    width:auto; padding:6px 10px; font-size:12px; margin:0;
+  }
+  .momento-actions button.danger { padding:6px 10px; }
+
+  .momento-pill {
+    display:inline-block; padding:6px 14px; border-radius:999px;
+    background:linear-gradient(135deg, var(--pastel-lavender), var(--accent));
+    color:#fff; font-weight:900; font-size:13px; margin:4px 0;
+    box-shadow:0 3px 12px rgba(157,124,224,.4);
+  }
+
+  .anon-note {
+    background:#f0faf4; border-left:4px solid var(--success);
+    padding:10px 14px; border-radius:10px; font-size:12px;
+    color:#2a5a48; margin-bottom:12px;
+  }
 </style>
 </head>
 <body>
 <div class="container">
 
-  <!-- ===== PANTALLA INICIO (solo docente) ===== -->
+  <!-- ===== PANTALLA INICIO ===== -->
   <div id="screen-home" class="card">
     <h1 class="home-title">🗳️ Votación Interactiva</h1>
     <p style="color:var(--text-mid);">Acceso del administrador:</p>
@@ -229,6 +254,7 @@
   <div id="screen-teacher" class="card hidden">
     <div class="tabs">
       <div class="tab active" data-tab="tab-config" onclick="switchTab('tab-config')">⚙️ Config</div>
+      <div class="tab" data-tab="tab-momentos" onclick="switchTab('tab-momentos')">🎬 Momentos</div>
       <div class="tab" data-tab="tab-ranking" onclick="switchTab('tab-ranking')">🏆 Ranking</div>
       <div class="tab" data-tab="tab-resumen" onclick="switchTab('tab-resumen')">📊 Resumen</div>
     </div>
@@ -239,24 +265,34 @@
       <p class="info-small">Toca el QR para ampliarlo / reducirlo</p>
       <p class="info-small">URL: <span id="voteUrlDisplay" style="word-break:break-all;"></span></p>
 
-      <h3 style="margin-top:18px;">🛠️ Configuración</h3>
-      <label>Número de equipos (2-8):</label>
+      <h3 style="margin-top:18px;">🛠️ Configuración general</h3>
+      <label>Número de equipos por momento (2-8):</label>
       <input type="number" id="numTeams" min="2" max="8" value="7">
       <label>Nombres de equipos (separados por coma):</label>
       <input type="text" id="teamNames" value="ROJO,AZUL,NARANJA,VERDE,AMARILLO,BLANCO,MORADO">
       <button class="lime" onclick="applyConfig()">Aplicar configuración</button>
 
-      <label style="margin-top:16px;">Correo del docente (para envío de resumen):</label>
-      <input type="email" id="teacherEmail" placeholder="docente@ejemplo.com">
-
-      <div class="btn-row" style="margin-top:16px;">
-        <button class="danger" onclick="resetSession()">🔄 Reiniciar sesión</button>
+      <div class="btn-stack">
         <button class="secondary" onclick="showScreen('screen-home')">🏠 Inicio</button>
+        <button class="danger" onclick="resetSession()">🔄 Reiniciar sesión</button>
       </div>
     </div>
 
+    <div id="tab-momentos" class="hidden">
+      <h3>🎬 Momentos / Grupos activos</h3>
+      <p class="info-small">Cada momento es una ronda de votación independiente. Solo el <b>momento activo</b> recibe votos.</p>
+
+      <label>Nombre del nuevo momento:</label>
+      <input type="text" id="newMomentoName" placeholder="Ej: Momento 1">
+      <button class="lime" onclick="addMomento()">➕ Agregar momento</button>
+
+      <div id="momentosList" style="margin-top:14px;"></div>
+
+      <p class="info-small" id="momentoInfo"></p>
+    </div>
+
     <div id="tab-ranking" class="hidden">
-      <h3>🏆 Ranking General (actualiza cada 3s)</h3>
+      <h3>🏆 Ranking — <span id="rankingMomentoLabel">—</span></h3>
       <div id="rankingList"></div>
       <h3 style="margin-top:16px;">📈 Gráfico por criterio</h3>
       <div id="criteriaChart"></div>
@@ -264,20 +300,25 @@
     </div>
 
     <div id="tab-resumen" class="hidden">
-      <h3>📊 Pantalla Resumen</h3>
+      <h3>📊 Pantalla Resumen — <span id="resumenMomentoLabel">—</span></h3>
       <div id="resumenContent"></div>
-      <button class="secondary" style="margin-top:14px;" onclick="sendResumenEmail()">📧 Enviar captura al correo</button>
-      <p class="info-small">Se abrirá tu cliente de correo con el resumen.</p>
+      <button class="secondary" style="margin-top:14px;" onclick="sendResumenEmail()">📧 Enviar resumen por correo</button>
+      <p class="info-small">Se abrirá tu cliente de correo con el resumen; allí eliges el destinatario.</p>
     </div>
   </div>
 
   <!-- ===== PANTALLA VOTACIÓN ===== -->
   <div id="screen-vote" class="hidden">
     <div id="vote-step1" class="card">
-      <h2>🎓 Identifícate</h2>
-      <label>Tu nombre (opcional):</label>
-      <input type="text" id="voterName" placeholder="Tu nombre">
-      <label style="margin-top:12px;">¿A qué equipo perteneces?</label>
+      <h2>🎓 Votación anónima</h2>
+      <div class="anon-note">
+        🔒 Tu voto es <b>anónimo</b>. No se guarda tu nombre ni ningún dato personal.
+        Solo se registra tu equipo para evitar que votes por ti mismo.
+      </div>
+
+      <div id="voteMomentoBox"></div>
+
+      <label style="margin-top:14px;">¿A qué equipo perteneces?</label>
       <p class="info-small">No podrás votar por tu propio equipo.</p>
       <div id="teamSelectGrid" class="team-select-grid"></div>
       <button class="lime" onclick="confirmTeam()" style="margin-top:14px;">Continuar</button>
@@ -285,7 +326,10 @@
 
     <div id="vote-step2" class="card hidden">
       <h2>🗳️ Vota por los demás equipos</h2>
-      <p class="info-small">Tu equipo: <span id="myTeamDisplay" class="team-badge"></span></p>
+      <p class="info-small">
+        Momento activo: <span class="momento-pill" id="voteMomentoLabel">—</span><br>
+        Tu equipo: <span id="myTeamDisplay" class="team-badge"></span>
+      </p>
       <div id="voteTargets"></div>
       <button class="lime" onclick="submitVotes()" id="submitVotesBtn" style="margin-top:16px;">✅ Enviar votos</button>
       <p class="info-small" id="voteProgress"></p>
@@ -293,7 +337,7 @@
 
     <div id="vote-step3" class="card hidden">
       <h2>🎉 ¡Gracias por votar!</h2>
-      <p>Tu voto ha sido registrado.</p>
+      <p>Tu voto anónimo ha sido registrado en el momento activo.</p>
       <button class="secondary" onclick="resetVoter()">Votar de nuevo (otro estudiante)</button>
     </div>
   </div>
@@ -301,7 +345,7 @@
 </div>
 
 <script>
-/* ================= ESTADO ================= */
+/* ================= CRITERIOS ================= */
 var CRITERIOS = [
   { key:'dominio', label:'DOMINIO TEMÁTICO' },
   { key:'tiempo', label:'ADMINISTRACIÓN DEL TIEMPO' },
@@ -309,27 +353,62 @@ var CRITERIOS = [
   { key:'participacion', label:'PARTICIPACIÓN DE LOS INTEGRANTES' }
 ];
 
+/* ================= ESTADO ================= */
 var state = {
   teams:['ROJO','AZUL','NARANJA','VERDE','AMARILLO','BLANCO','MORADO'],
-  votes:{},
+  momentos:[],           // [{id, name, votes:{team:{crit:{sum,count}}}, voteCount}]
+  activeMomentoId:null,
   voterTeam:null,
-  voterName:'',
   currentVotes:{},
-  voteCount:0,
-  rankingInterval:null
+  rankingInterval:null,
+  audioCtx:null
 };
 
-function initVotes() {
-  state.votes = {};
-  state.teams.forEach(function(t) {
-    state.votes[t] = {};
-    CRITERIOS.forEach(function(c) { state.votes[t][c.key] = { sum:0, count:0 }; });
-  });
-  state.voteCount = 0;
+function uid() { return 'm' + Date.now() + Math.floor(Math.random()*1000); }
+
+function createMomento(name) {
+  return { id: uid(), name: name, votes: {}, voteCount: 0 };
 }
+
+function ensureVotesForMomento(m) {
+  state.teams.forEach(function(t) {
+    if (!m.votes[t]) {
+      m.votes[t] = {};
+      CRITERIOS.forEach(function(c) { m.votes[t][c.key] = { sum:0, count:0 }; });
+    }
+  });
+  // Eliminar equipos que ya no existan
+  Object.keys(m.votes).forEach(function(t) {
+    if (state.teams.indexOf(t) === -1) delete m.votes[t];
+  });
+}
+
+function getActiveMomento() {
+  if (!state.activeMomentoId) return null;
+  return state.momentos.find(function(m) { return m.id === state.activeMomentoId; }) || null;
+}
+
+function initState() {
+  state.momentos = [ createMomento('Momento 1') ];
+  state.activeMomentoId = state.momentos[0].id;
+  state.momentos.forEach(ensureVotesForMomento);
+}
+
+/* ================= AUDIO ================= */
+function ensureAudio() {
+  try {
+    if (!state.audioCtx) {
+      state.audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+    }
+    if (state.audioCtx.state === 'suspended') state.audioCtx.resume();
+  } catch (e) { console.warn('Audio no disponible', e); }
+}
+document.addEventListener('click', ensureAudio, { once:true });
+document.addEventListener('touchstart', ensureAudio, { once:true });
 
 /* ================= NAVEGACIÓN ================= */
 function showScreen(id) {
+  ensureAudio();
   ['screen-home','screen-teacher','screen-vote'].forEach(function(s) {
     var el = document.getElementById(s);
     if (el) el.classList.add('hidden');
@@ -339,6 +418,9 @@ function showScreen(id) {
   if (id === 'screen-teacher') {
     generateQR();
     startRankingLoop();
+    renderMomentos();
+    updateRanking();
+    updateResumen();
   } else {
     stopRankingLoop();
   }
@@ -346,6 +428,8 @@ function showScreen(id) {
     document.getElementById('vote-step1').classList.remove('hidden');
     document.getElementById('vote-step2').classList.add('hidden');
     document.getElementById('vote-step3').classList.add('hidden');
+    renderTeamSelect();
+    renderVoteMomentoBox();
   }
 }
 
@@ -353,12 +437,16 @@ function switchTab(tabId) {
   document.querySelectorAll('.tab').forEach(function(t) { t.classList.remove('active'); });
   var activeTab = document.querySelector('[data-tab="' + tabId + '"]');
   if (activeTab) activeTab.classList.add('active');
-  ['tab-config','tab-ranking','tab-resumen'].forEach(function(t) {
+  ['tab-config','tab-momentos','tab-ranking','tab-resumen'].forEach(function(t) {
     document.getElementById(t).classList.add('hidden');
   });
   document.getElementById(tabId).classList.remove('hidden');
   if (tabId === 'tab-ranking') updateRanking();
   if (tabId === 'tab-resumen') updateResumen();
+  if (tabId === 'tab-momentos') renderMomentos();
+  if (document.getElementById('screen-teacher').classList.contains('hidden') === false) {
+    startRankingLoop();
+  }
 }
 
 /* ================= CONFIG ================= */
@@ -369,13 +457,104 @@ function applyConfig() {
     .filter(function(s) { return s.length > 0; });
   if (isNaN(num) || num < 2 || num > 8) { alert('Número de equipos debe ser entre 2 y 8'); return; }
   if (names.length < num) { alert('Debes indicar al menos ' + num + ' nombres'); return; }
+
   state.teams = names.slice(0, num);
-  initVotes();
+  document.getElementById('teamNames').value = state.teams.join(',');
+  document.getElementById('numTeams').value = state.teams.length;
+
+  // Asegurar votos para todos los momentos con los nuevos equipos
+  state.momentos.forEach(ensureVotesForMomento);
+
+  if (state.voterTeam && state.teams.indexOf(state.voterTeam) === -1) {
+    state.voterTeam = null;
+    state.currentVotes = {};
+  }
+
   renderTeamSelect();
+  renderVoteMomentoBox();
+  if (state.voterTeam) renderVoteTargets();
   generateQR();
+  renderMomentos();
   updateRanking();
   updateResumen();
   toast('✅ Configuración aplicada');
+}
+
+/* ================= MOMENTOS ================= */
+function renderMomentos() {
+  var list = document.getElementById('momentosList');
+  if (!list) return;
+  list.innerHTML = '';
+  state.momentos.forEach(function(m) {
+    var div = document.createElement('div');
+    div.className = 'momento-item' + (m.id === state.activeMomentoId ? ' active' : '');
+    var statusText = m.id === state.activeMomentoId ? 'ACTIVO' : 'inactivo';
+    div.innerHTML =
+      '<div class="momento-name">' + escapeHtml(m.name) + '</div>' +
+      '<div class="momento-status">' + statusText + '</div>' +
+      '<div class="momento-actions">' +
+        (m.id !== state.activeMomentoId
+          ? '<button class="lime" onclick="activateMomento(\'' + m.id + '\')">Activar</button>'
+          : '') +
+        '<button class="danger" onclick="deleteMomento(\'' + m.id + '\')">🗑️</button>' +
+      '</div>';
+    list.appendChild(div);
+  });
+  var info = document.getElementById('momentoInfo');
+  if (info) {
+    var active = getActiveMomento();
+    info.textContent = active
+      ? 'Momento activo: ' + active.name + ' · Votos: ' + active.voteCount
+      : 'No hay momento activo.';
+  }
+}
+
+function addMomento() {
+  var input = document.getElementById('newMomentoName');
+  var name = (input.value || '').trim();
+  if (!name) { alert('Escribe un nombre para el momento'); return; }
+  var m = createMomento(name);
+  ensureVotesForMomento(m);
+  state.momentos.push(m);
+  if (!state.activeMomentoId) state.activeMomentoId = m.id;
+  input.value = '';
+  renderMomentos();
+  updateRanking();
+  updateResumen();
+  toast('Momento agregado');
+}
+
+function activateMomento(id) {
+  if (!state.momentos.find(function(m) { return m.id === id; })) return;
+  state.activeMomentoId = id;
+  // Resetear selección del votante para que elija de nuevo en el nuevo momento
+  state.voterTeam = null;
+  state.currentVotes = {};
+  renderMomentos();
+  renderVoteMomentoBox();
+  renderTeamSelect();
+  updateRanking();
+  updateResumen();
+  toast('Momento activado');
+}
+
+function deleteMomento(id) {
+  if (state.momentos.length <= 1) { alert('Debe haber al menos un momento'); return; }
+  if (!confirm('¿Eliminar este momento y sus votos?')) return;
+  state.momentos = state.momentos.filter(function(m) { return m.id !== id; });
+  if (state.activeMomentoId === id) {
+    state.activeMomentoId = state.momentos[0].id;
+  }
+  renderMomentos();
+  updateRanking();
+  updateResumen();
+  toast('Momento eliminado');
+}
+
+function escapeHtml(s) {
+  return String(s).replace(/[&<>"']/g, function(ch) {
+    return ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' })[ch];
+  });
 }
 
 /* ================= QR ================= */
@@ -384,12 +563,10 @@ function generateQR() {
   document.getElementById('voteUrlDisplay').textContent = url;
   var wrapper = document.getElementById('qrWrapper');
   wrapper.innerHTML = '';
-
   if (typeof qrcode === 'undefined') {
     wrapper.innerHTML = '<p style="color:#c00;padding:20px;text-align:center;">Librería QR no disponible. Verifica tu conexión.</p>';
     return;
   }
-
   try {
     var qr = qrcode(0, 'M');
     qr.addData(url);
@@ -408,12 +585,27 @@ function generateQR() {
     wrapper.innerHTML = '<p style="color:#c00;padding:20px;text-align:center;">No se pudo generar el QR.</p>';
   }
 }
-
 function toggleQRZoom() {
   document.getElementById('qrWrapper').classList.toggle('zoomed');
 }
 
 /* ================= VOTACIÓN ================= */
+function renderVoteMomentoBox() {
+  var box = document.getElementById('voteMomentoBox');
+  if (!box) return;
+  var active = getActiveMomento();
+  if (!active) {
+    box.innerHTML = '<p class="info-small" style="color:#c00;">No hay un momento activo. Espera indicaciones del docente.</p>';
+    return;
+  }
+  box.innerHTML =
+    '<div class="info-small">Momento activo:</div>' +
+    '<span class="momento-pill">' + escapeHtml(active.name) + '</span>' +
+    '<p class="info-small" style="margin-top:6px;">' +
+    'Solo puedes votar en el momento activo. Cuando el docente active otro momento, podrás votar de nuevo.' +
+    '</p>';
+}
+
 function renderTeamSelect() {
   var grid = document.getElementById('teamSelectGrid');
   if (!grid) return;
@@ -422,6 +614,7 @@ function renderTeamSelect() {
     var div = document.createElement('div');
     div.className = 'team-option team-badge ' + t;
     div.textContent = t;
+    if (state.voterTeam === t) div.classList.add('selected');
     div.onclick = function() { selectVoterTeam(t, div); };
     grid.appendChild(div);
   });
@@ -431,21 +624,27 @@ function selectVoterTeam(team, el) {
   document.querySelectorAll('.team-option').forEach(function(o) { o.classList.remove('selected'); });
   el.classList.add('selected');
   state.voterTeam = team;
+  ensureAudio();
 }
 
 function confirmTeam() {
   if (!state.voterTeam) { alert('Selecciona tu equipo'); return; }
-  state.voterName = document.getElementById('voterName').value.trim();
+  var active = getActiveMomento();
+  if (!active) { alert('No hay momento activo. Espera indicaciones del docente.'); return; }
   renderVoteTargets();
   document.getElementById('vote-step1').classList.add('hidden');
   document.getElementById('vote-step2').classList.remove('hidden');
   var badge = document.getElementById('myTeamDisplay');
   badge.textContent = state.voterTeam;
   badge.className = 'team-badge ' + state.voterTeam;
+  var ml = document.getElementById('voteMomentoLabel');
+  if (ml) ml.textContent = active.name;
+  playSound('click');
 }
 
 function renderVoteTargets() {
   var container = document.getElementById('voteTargets');
+  if (!container) return;
   container.innerHTML = '';
   state.currentVotes = {};
   var targets = state.teams.filter(function(t) { return t !== state.voterTeam; });
@@ -482,6 +681,7 @@ function renderVoteTargets() {
               all[k].classList.toggle('active', k < val);
             }
             updateVoteProgress();
+            playSound('click');
           };
           stars.appendChild(s);
         })(i);
@@ -504,6 +704,9 @@ function updateVoteProgress() {
 }
 
 function submitVotes() {
+  ensureAudio();
+  var active = getActiveMomento();
+  if (!active) { alert('No hay momento activo.'); return; }
   var total = 0, done = 0;
   Object.values(state.currentVotes).forEach(function(tv) {
     Object.values(tv).forEach(function(v) { total++; if (v > 0) done++; });
@@ -511,19 +714,20 @@ function submitVotes() {
   if (done < total) {
     if (!confirm('Faltan ' + (total - done) + ' criterios. ¿Enviar de todos modos?')) return;
   }
+  // Registrar votos anónimos en el momento activo
   Object.keys(state.currentVotes).forEach(function(team) {
     if (team === state.voterTeam) return;
     var crits = state.currentVotes[team];
     Object.keys(crits).forEach(function(ck) {
       var val = crits[ck];
       if (val > 0) {
-        state.votes[team][ck].sum += val;
-        state.votes[team][ck].count += 1;
+        active.votes[team][ck].sum += val;
+        active.votes[team][ck].count += 1;
       }
     });
   });
-  state.voteCount++;
-  checkConfetti();
+  active.voteCount++;
+  checkConfetti(active);
   document.getElementById('vote-step2').classList.add('hidden');
   document.getElementById('vote-step3').classList.remove('hidden');
   playSound('success');
@@ -531,11 +735,11 @@ function submitVotes() {
 
 function resetVoter() {
   state.voterTeam = null;
-  state.voterName = '';
-  document.getElementById('voterName').value = '';
+  state.currentVotes = {};
   document.querySelectorAll('.team-option').forEach(function(o) { o.classList.remove('selected'); });
   document.getElementById('vote-step3').classList.add('hidden');
   document.getElementById('vote-step1').classList.remove('hidden');
+  renderVoteMomentoBox();
 }
 
 /* ================= RANKING ================= */
@@ -552,13 +756,15 @@ function stopRankingLoop() {
   if (state.rankingInterval) { clearInterval(state.rankingInterval); state.rankingInterval = null; }
 }
 
-function computeTeamScores() {
+function computeTeamScores(momento) {
   var result = {};
+  if (!momento) return result;
+  ensureVotesForMomento(momento);
   state.teams.forEach(function(t) {
     var totalSum = 0, totalCount = 0;
     var perCriterion = {};
     CRITERIOS.forEach(function(c) {
-      var v = state.votes[t][c.key];
+      var v = momento.votes[t][c.key];
       var avg = v.count > 0 ? v.sum / v.count : 0;
       perCriterion[c.key] = avg;
       totalSum += avg;
@@ -583,9 +789,13 @@ function teamColor(team) {
 }
 
 function updateRanking() {
-  var scores = computeTeamScores();
+  var active = getActiveMomento();
+  var scores = computeTeamScores(active);
   var sorted = Object.keys(scores).map(function(k) { return [k, scores[k]]; })
     .sort(function(a,b) { return b[1].overall - a[1].overall; });
+
+  var lbl = document.getElementById('rankingMomentoLabel');
+  if (lbl) lbl.textContent = active ? active.name : '—';
 
   var list = document.getElementById('rankingList');
   if (list) {
@@ -593,7 +803,7 @@ function updateRanking() {
     sorted.forEach(function(pair, idx) {
       var team = pair[0], data = pair[1];
       var div = document.createElement('div');
-      div.className = 'ranking-item' + (idx === 0 && state.voteCount > 0 ? ' top1' : '');
+      div.className = 'ranking-item' + (idx === 0 && active && active.voteCount > 0 ? ' top1' : '');
       div.innerHTML = '<div class="ranking-pos">' + (idx + 1) + '°</div>' +
         '<div class="ranking-name"><span class="team-badge ' + team + '">' + team + '</span></div>' +
         '<div class="ranking-score">' + data.overall.toFixed(2) + '</div>';
@@ -602,7 +812,9 @@ function updateRanking() {
   }
 
   var info = document.getElementById('voteCountInfo');
-  if (info) info.textContent = '🗳️ Votos emitidos: ' + state.voteCount;
+  if (info) info.textContent = active
+    ? '🗳️ Votos en ' + active.name + ': ' + active.voteCount
+    : 'Sin momento activo';
 
   var chart = document.getElementById('criteriaChart');
   if (chart) {
@@ -612,7 +824,7 @@ function updateRanking() {
       critDiv.style.cssText = 'margin-bottom:16px;';
       critDiv.innerHTML = '<div style="font-weight:800;margin-bottom:6px;font-size:13px;color:var(--text-mid);">' + c.label + '</div>';
       state.teams.forEach(function(team) {
-        var val = scores[team].perCriterion[c.key];
+        var val = scores[team] ? scores[team].perCriterion[c.key] : 0;
         var pct = (val / 3) * 100;
         var row = document.createElement('div');
         row.className = 'bar-container';
@@ -627,21 +839,27 @@ function updateRanking() {
 
 /* ================= RESUMEN ================= */
 function updateResumen() {
-  var scores = computeTeamScores();
+  var active = getActiveMomento();
+  var scores = computeTeamScores(active);
   var sorted = Object.keys(scores).map(function(k) { return [k, scores[k]]; })
     .sort(function(a,b) { return b[1].overall - a[1].overall; });
   var winner = sorted[0];
+
+  var lbl = document.getElementById('resumenMomentoLabel');
+  if (lbl) lbl.textContent = active ? active.name : '—';
+
   var content = document.getElementById('resumenContent');
   if (!content) return;
 
   var html = '';
-  if (state.voteCount === 0) {
-    html += '<p style="text-align:center;opacity:.8;">Aún no hay votos registrados.</p>';
+  if (!active || active.voteCount === 0) {
+    html += '<p style="text-align:center;opacity:.8;">Aún no hay votos registrados en el momento activo.</p>';
   } else {
     html += '<div class="winner-box">' +
       '<h2 style="color:#6b4a00;">🏆 EQUIPO GANADOR</h2>' +
       '<h1>' + winner[0] + '</h1>' +
       '<p style="font-size:20px;font-weight:900;margin:6px 0;">Promedio: ' + winner[1].overall.toFixed(2) + ' / 3</p>' +
+      '<p style="font-size:13px;margin:4px 0;">Momento: ' + escapeHtml(active.name) + '</p>' +
       '</div>';
   }
 
@@ -661,7 +879,7 @@ function updateResumen() {
     html += '<div style="margin-bottom:16px;">' +
       '<div style="font-weight:800;font-size:13px;color:var(--text-mid);margin-bottom:6px;">' + c.label + '</div>';
     state.teams.forEach(function(team) {
-      var val = scores[team].perCriterion[c.key];
+      var val = scores[team] ? scores[team].perCriterion[c.key] : 0;
       var pct = (val / 3) * 100;
       html += '<div class="bar-container" style="margin:4px 0;">' +
         '<div class="bar-label"><span>' + team + '</span><span>' + val.toFixed(2) + '</span></div>' +
@@ -684,19 +902,19 @@ function updateResumen() {
     html += '<td>' + data.overall.toFixed(2) + '</td></tr>';
   });
   html += '</tbody></table></div>';
-  html += '<p class="info-small" style="margin-top:10px;">Total de votos emitidos: ' + state.voteCount + '</p>';
+  html += '<p class="info-small" style="margin-top:10px;">Total de votos en este momento: ' + (active ? active.voteCount : 0) + '</p>';
 
   content.innerHTML = html;
 }
 
 function sendResumenEmail() {
-  var email = document.getElementById('teacherEmail').value.trim();
-  if (!email) { alert('Ingresa el correo del docente en Configuración'); return; }
-  var scores = computeTeamScores();
+  var active = getActiveMomento();
+  var scores = computeTeamScores(active);
   var sorted = Object.keys(scores).map(function(k) { return [k, scores[k]]; })
     .sort(function(a,b) { return b[1].overall - a[1].overall; });
   var winner = sorted[0];
-  var body = 'RESUMEN DE VOTACIÓN\n\n';
+  var body = 'RESUMEN DE VOTACIÓN ANÓNIMA\n\n';
+  body += 'Momento: ' + (active ? active.name : 'N/A') + '\n';
   body += 'Ganador: ' + (winner ? winner[0] + ' (' + winner[1].overall.toFixed(2) + ' / 3)' : 'N/A') + '\n\n';
   body += 'Detalle por equipo:\n';
   sorted.forEach(function(pair, i) {
@@ -706,18 +924,18 @@ function sendResumenEmail() {
       body += '   - ' + c.label + ': ' + data.perCriterion[c.key].toFixed(2) + '\n';
     });
   });
-  body += '\nTotal de votos: ' + state.voteCount;
-  var subject = 'Resumen de Votación Interactiva';
-  var mailto = 'mailto:' + encodeURIComponent(email) + '?subject=' + encodeURIComponent(subject) + '&body=' + encodeURIComponent(body);
+  body += '\nTotal de votos: ' + (active ? active.voteCount : 0);
+  var subject = 'Resumen de Votación — ' + (active ? active.name : '');
+  var mailto = 'mailto:?subject=' + encodeURIComponent(subject) + '&body=' + encodeURIComponent(body);
   window.location.href = mailto;
 }
 
 /* ================= CONFETTI + SONIDO ================= */
-function checkConfetti() {
-  if (state.voteCount > 0 && state.voteCount % 3 === 0) {
+function checkConfetti(active) {
+  if (active && active.voteCount > 0 && active.voteCount % 3 === 0) {
     launchConfetti();
     playSound('confetti');
-    toast('🎉 ¡' + state.voteCount + ' votos recibidos!');
+    toast('🎉 ¡' + active.voteCount + ' votos recibidos!');
   }
 }
 
@@ -740,27 +958,42 @@ function launchConfetti() {
 
 function playSound(type) {
   try {
-    var ctx = new (window.AudioContext || window.webkitAudioContext)();
+    ensureAudio();
+    if (!state.audioCtx) return;
+    var ctx = state.audioCtx;
     var osc = ctx.createOscillator();
     var gain = ctx.createGain();
     osc.connect(gain);
     gain.connect(ctx.destination);
+    var now = ctx.currentTime;
     if (type === 'confetti') {
       osc.type = 'triangle';
-      osc.frequency.setValueAtTime(523, ctx.currentTime);
-      osc.frequency.setValueAtTime(659, ctx.currentTime + 0.1);
-      osc.frequency.setValueAtTime(784, ctx.currentTime + 0.2);
-      gain.gain.setValueAtTime(0.15, ctx.currentTime);
-      gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.5);
-      osc.start(ctx.currentTime);
-      osc.stop(ctx.currentTime + 0.5);
-    } else {
+      osc.frequency.setValueAtTime(523, now);
+      osc.frequency.setValueAtTime(659, now + 0.1);
+      osc.frequency.setValueAtTime(784, now + 0.2);
+      osc.frequency.setValueAtTime(1047, now + 0.3);
+      gain.gain.setValueAtTime(0.0001, now);
+      gain.gain.exponentialRampToValueAtTime(0.2, now + 0.02);
+      gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.7);
+      osc.start(now);
+      osc.stop(now + 0.75);
+    } else if (type === 'success') {
       osc.type = 'sine';
-      osc.frequency.setValueAtTime(880, ctx.currentTime);
-      gain.gain.setValueAtTime(0.1, ctx.currentTime);
-      gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.3);
-      osc.start(ctx.currentTime);
-      osc.stop(ctx.currentTime + 0.3);
+      osc.frequency.setValueAtTime(880, now);
+      osc.frequency.setValueAtTime(1320, now + 0.12);
+      gain.gain.setValueAtTime(0.0001, now);
+      gain.gain.exponentialRampToValueAtTime(0.18, now + 0.02);
+      gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.35);
+      osc.start(now);
+      osc.stop(now + 0.4);
+    } else {
+      osc.type = 'square';
+      osc.frequency.setValueAtTime(660, now);
+      gain.gain.setValueAtTime(0.0001, now);
+      gain.gain.exponentialRampToValueAtTime(0.08, now + 0.01);
+      gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.08);
+      osc.start(now);
+      osc.stop(now + 0.1);
     }
   } catch (e) { console.warn('Audio no disponible', e); }
 }
@@ -775,8 +1008,10 @@ function toast(msg) {
 }
 
 function resetSession() {
-  if (!confirm('¿Reiniciar la sesión? Se borrarán todos los votos.')) return;
-  initVotes();
+  if (!confirm('¿Reiniciar la sesión? Se borrarán todos los votos y momentos.')) return;
+  initState();
+  renderMomentos();
+  renderVoteMomentoBox();
   updateRanking();
   updateResumen();
   toast('Sesión reiniciada');
@@ -785,8 +1020,10 @@ function resetSession() {
 /* ================= INICIALIZACIÓN ================= */
 function initApp() {
   try {
-    initVotes();
+    initState();
     renderTeamSelect();
+    renderMomentos();
+    renderVoteMomentoBox();
     document.getElementById('screen-home').classList.remove('hidden');
     document.getElementById('screen-teacher').classList.add('hidden');
     document.getElementById('screen-vote').classList.add('hidden');
