@@ -9,108 +9,130 @@
 <style>
   * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
   :root {
-    --neon-cyan:#00f0ff; --neon-magenta:#ff2bd6; --neon-lime:#b6ff00;
-    --neon-amber:#ffb800; --neon-pink:#ff4d8d;
-    --card:rgba(255,255,255,0.08); --border:rgba(255,255,255,0.18);
+    --bg-cream:#fdf6f0;
+    --bg-lavender:#f3ecff;
+    --pastel-pink:#ffd6e0;
+    --pastel-mint:#c8f0e0;
+    --pastel-lavender:#d9ccff;
+    --pastel-peach:#ffe0c2;
+    --pastel-yellow:#fff3b0;
+    --pastel-sky:#cfe8ff;
+    --pastel-rose:#ffb3c6;
+    --text-dark:#4a3f55;
+    --text-mid:#6b5c7a;
+    --text-soft:#8a7f9a;
+    --card:rgba(255,255,255,0.85);
+    --border:rgba(180,160,200,0.25);
+    --accent:#b8a0e8;
+    --accent-strong:#9d7ce0;
+    --success:#8fd9b6;
+    --danger:#ff9aa2;
+    --gold:#f6c76a;
   }
   body {
     margin:0; font-family:'Segoe UI',system-ui,sans-serif;
-    background: radial-gradient(circle at 20% 0%, #6a00b8 0%, transparent 45%),
-                radial-gradient(circle at 90% 100%, #ff2bd6 0%, transparent 40%),
-                linear-gradient(160deg, #1a0033 0%, #3d0066 55%, #12002b 100%);
+    background: radial-gradient(circle at 15% 10%, #ffe6f0 0%, transparent 45%),
+                radial-gradient(circle at 85% 90%, #e0e8ff 0%, transparent 45%),
+                linear-gradient(160deg, #fdf6f0 0%, #f3ecff 55%, #f9f0ff 100%);
     background-attachment: fixed;
-    color:#fff; min-height:100vh; padding:12px;
+    color:var(--text-dark); min-height:100vh; padding:12px;
   }
-  h1,h2,h3 { margin:0 0 10px; letter-spacing:.3px; }
-  h1 { background:linear-gradient(90deg,var(--neon-cyan),var(--neon-magenta),var(--neon-lime));
-       -webkit-background-clip:text; background-clip:text; color:transparent; font-weight:900; }
+  h1,h2,h3 { margin:0 0 10px; letter-spacing:.3px; color:var(--text-dark); }
+  h1 { font-weight:900; }
   .container { max-width:920px; margin:0 auto; }
   .card {
     background:var(--card); backdrop-filter:blur(14px);
     border-radius:20px; padding:18px; margin-bottom:14px;
     border:1px solid var(--border);
-    box-shadow:0 8px 40px rgba(0,0,0,.35), inset 0 1px 0 rgba(255,255,255,.08);
+    box-shadow:0 8px 30px rgba(180,160,220,.18), inset 0 1px 0 rgba(255,255,255,.9);
   }
   button {
-    background:linear-gradient(135deg,var(--neon-magenta),var(--neon-pink));
+    background:linear-gradient(135deg, var(--accent), var(--accent-strong));
     color:#fff; border:none; padding:13px 20px; border-radius:12px;
     font-size:16px; font-weight:800; cursor:pointer; width:100%; margin-top:8px;
-    box-shadow:0 6px 22px rgba(255,43,214,.4);
+    box-shadow:0 6px 20px rgba(157,124,224,.35);
     transition:transform .12s, box-shadow .2s, filter .2s;
     position:relative; z-index:1;
   }
   button:active { transform:scale(.97); }
-  button:hover { filter:brightness(1.1); box-shadow:0 8px 28px rgba(255,43,214,.6); }
+  button:hover { filter:brightness(1.05); box-shadow:0 8px 26px rgba(157,124,224,.5); }
   button.secondary {
-    background:linear-gradient(135deg,var(--neon-cyan),#0090ff);
-    box-shadow:0 6px 22px rgba(0,240,255,.4);
+    background:linear-gradient(135deg, var(--pastel-sky), #a8cff5);
+    color:var(--text-dark);
+    box-shadow:0 6px 20px rgba(168,207,245,.5);
   }
   button.danger {
-    background:linear-gradient(135deg,#ff3b3b,#b30000);
-    box-shadow:0 6px 22px rgba(255,59,59,.4);
+    background:linear-gradient(135deg, var(--pastel-rose), var(--danger));
+    color:#fff; box-shadow:0 6px 20px rgba(255,154,162,.45);
   }
   button.lime {
-    background:linear-gradient(135deg,var(--neon-lime),#66cc00);
-    color:#0a1a00; box-shadow:0 6px 22px rgba(182,255,0,.4);
+    background:linear-gradient(135deg, var(--pastel-mint), var(--success));
+    color:#2a5a48; box-shadow:0 6px 20px rgba(143,217,182,.45);
   }
-  button:disabled { background:#444; opacity:.5; cursor:not-allowed; box-shadow:none; }
+  button:disabled { background:#d8d0e0; opacity:.6; cursor:not-allowed; box-shadow:none; }
   input, select {
-    width:100%; padding:12px 14px; border-radius:12px; border:2px solid transparent;
-    font-size:16px; margin-top:6px; background:rgba(255,255,255,.95); color:#1a0033;
+    width:100%; padding:12px 14px; border-radius:12px;
+    border:2px solid var(--border);
+    font-size:16px; margin-top:6px; background:#fff; color:var(--text-dark);
     transition:border .2s, box-shadow .2s;
   }
   input:focus, select:focus {
-    outline:none; border-color:var(--neon-cyan);
-    box-shadow:0 0 0 4px rgba(0,240,255,.25);
+    outline:none; border-color:var(--accent);
+    box-shadow:0 0 0 4px rgba(184,160,232,.25);
   }
-  label { display:block; margin-top:12px; font-weight:700; font-size:14px; color:var(--neon-cyan); }
+  label { display:block; margin-top:12px; font-weight:700; font-size:14px; color:var(--text-mid); }
   .hidden { display:none !important; }
+
   .team-badge {
     display:inline-block; padding:6px 14px; border-radius:999px;
-    font-weight:900; font-size:14px; margin:4px; color:#fff;
-    text-shadow:0 1px 2px rgba(0,0,0,.4);
-    box-shadow:0 2px 10px rgba(0,0,0,.3);
+    font-weight:900; font-size:14px; margin:4px;
+    box-shadow:0 2px 8px rgba(0,0,0,.08);
+    border:1px solid rgba(0,0,0,.05);
   }
-  .ROJO { background:linear-gradient(135deg,#ff4d4d,#c40000); }
-  .AZUL { background:linear-gradient(135deg,#00b8ff,#0050c8); }
-  .NARANJA { background:linear-gradient(135deg,#ff9500,#e05a00); }
-  .VERDE { background:linear-gradient(135deg,#2ee66b,#0a9e3d); }
-  .AMARILLO { background:linear-gradient(135deg,#ffe600,#c9b600); color:#221c00; text-shadow:none; }
+  .ROJO     { background:linear-gradient(135deg,#ffb3ba,#ff9aa2); color:#7a2a35; }
+  .AZUL     { background:linear-gradient(135deg,#b8d8ff,#a0c4f0); color:#2a4a7a; }
+  .NARANJA  { background:linear-gradient(135deg,#ffd0a0,#ffb877); color:#7a4520; }
+  .VERDE    { background:linear-gradient(135deg,#c4eccb,#a4d8ad); color:#2a5a35; }
+  .AMARILLO { background:linear-gradient(135deg,#fff2b0,#f7dd85); color:#7a6520; }
+  .BLANCO   { background:linear-gradient(135deg,#ffffff,#ece6f5); color:#5a5068; border:1px solid #d8cfe8; }
+  .MORADO   { background:linear-gradient(135deg,#dcc8ff,#c4a8f0); color:#4a2a7a; }
 
   .criterio-row {
     display:flex; align-items:center; justify-content:space-between;
-    padding:10px 0; border-bottom:1px dashed rgba(255,255,255,.18);
+    padding:10px 0; border-bottom:1px dashed rgba(180,160,200,.3);
   }
   .criterio-row:last-child { border-bottom:none; }
-  .criterio-name { font-size:13px; flex:1; padding-right:10px; font-weight:600; }
+  .criterio-name { font-size:13px; flex:1; padding-right:10px; font-weight:700; color:var(--text-mid); }
   .stars { display:flex; gap:6px; }
   .star {
     width:44px; height:44px; border-radius:50%;
-    background:rgba(255,255,255,.12); border:2px solid rgba(255,255,255,.3);
+    background:#f0ebfa; border:2px solid #d8cfe8;
     display:flex; align-items:center; justify-content:center;
     font-weight:900; font-size:18px; cursor:pointer; transition:all .2s;
+    color:var(--text-soft);
   }
   .star.active {
-    background:linear-gradient(135deg,var(--neon-amber),#ff6a00);
-    color:#1a0033; border-color:var(--neon-amber);
-    transform:scale(1.12); box-shadow:0 0 18px rgba(255,184,0,.8);
+    background:linear-gradient(135deg, var(--gold), #ffb84d);
+    color:#fff; border-color:var(--gold);
+    transform:scale(1.12);
+    box-shadow:0 0 16px rgba(246,199,106,.75);
   }
   .team-select-grid { display:grid; grid-template-columns:repeat(2,1fr); gap:12px; margin-top:10px; }
   .team-option {
     padding:18px; border-radius:14px; text-align:center; font-weight:900; font-size:15px;
-    cursor:pointer; border:3px solid transparent; transition:all .2s; color:#fff;
-    text-shadow:0 1px 2px rgba(0,0,0,.4);
+    cursor:pointer; border:3px solid transparent; transition:all .2s;
   }
   .team-option.selected {
-    border-color:#fff; transform:scale(1.05);
-    box-shadow:0 0 26px rgba(255,255,255,.65);
+    border-color:var(--accent-strong); transform:scale(1.05);
+    box-shadow:0 0 22px rgba(157,124,224,.55);
   }
 
   #qrWrapper {
     display:flex; justify-content:center; align-items:center;
     padding:16px; background:#fff; border-radius:18px;
-    box-shadow:0 0 30px rgba(0,240,255,.45);
+    box-shadow:0 0 26px rgba(184,160,232,.35);
     transition:all .25s; min-height:320px;
+    border:2px solid var(--pastel-lavender);
   }
   #qrWrapper svg { display:block; width:280px; height:280px; }
   #qrWrapper.zoomed {
@@ -123,68 +145,84 @@
 
   .ranking-item {
     display:flex; align-items:center; padding:12px 14px; margin:8px 0;
-    background:linear-gradient(90deg,rgba(255,255,255,.08),rgba(255,255,255,.03));
-    border-radius:14px; border-left:4px solid var(--neon-cyan);
+    background:linear-gradient(90deg,#faf6ff,#f5efff);
+    border-radius:14px; border-left:4px solid var(--pastel-lavender);
     transition:all .5s;
   }
-  .ranking-item.top1 { border-left-color:var(--neon-amber); box-shadow:0 0 20px rgba(255,184,0,.35); }
-  .ranking-pos { font-size:22px; font-weight:900; width:44px; color:var(--neon-cyan); }
-  .ranking-item.top1 .ranking-pos { color:var(--neon-amber); }
+  .ranking-item.top1 {
+    border-left-color:var(--gold);
+    box-shadow:0 0 18px rgba(246,199,106,.4);
+    background:linear-gradient(90deg,#fff9e6,#fff3cc);
+  }
+  .ranking-pos { font-size:22px; font-weight:900; width:44px; color:var(--accent-strong); }
+  .ranking-item.top1 .ranking-pos { color:#b8860b; }
   .ranking-name { flex:1; font-weight:800; }
-  .ranking-score { font-size:20px; font-weight:900; color:var(--neon-lime); }
+  .ranking-score { font-size:20px; font-weight:900; color:#5a8a6a; }
 
   .winner-box {
-    text-align:center; padding:24px; border-radius:20px; color:#1a0033;
-    background:linear-gradient(135deg,#ffd700,#ffb800,#ff8a00);
-    box-shadow:0 0 40px rgba(255,184,0,.6);
+    text-align:center; padding:24px; border-radius:20px; color:#6b4a00;
+    background:linear-gradient(135deg, #ffe9a8, #ffd978, #ffc94d);
+    box-shadow:0 0 36px rgba(246,199,106,.55);
     animation:pulse 1.6s infinite;
+    border:2px solid #ffdd88;
   }
   @keyframes pulse { 0%,100%{transform:scale(1)} 50%{transform:scale(1.02)} }
-  .winner-box h1 { color:#1a0033; -webkit-text-fill-color:#1a0033; font-size:40px; margin:6px 0; }
+  .winner-box h1 { color:#6b4a00; font-size:40px; margin:6px 0; }
 
   .bar-container { margin:6px 0; }
-  .bar-label { font-size:12px; margin-bottom:3px; display:flex; justify-content:space-between; }
-  .bar-bg { background:rgba(255,255,255,.12); height:22px; border-radius:11px; overflow:hidden; }
-  .bar-fill { height:100%; border-radius:11px; transition:width .9s ease; box-shadow:0 0 12px rgba(255,255,255,.25); }
+  .bar-label { font-size:12px; margin-bottom:3px; display:flex; justify-content:space-between; color:var(--text-mid); font-weight:600; }
+  .bar-bg { background:#ede6f7; height:22px; border-radius:11px; overflow:hidden; }
+  .bar-fill { height:100%; border-radius:11px; transition:width .9s ease; }
 
   .toast {
     position:fixed; bottom:20px; left:50%; transform:translateX(-50%);
-    background:linear-gradient(135deg,var(--neon-lime),#66cc00); color:#0a1a00;
-    padding:12px 26px; border-radius:12px; font-weight:900; z-index:10000;
-    animation:slideUp .3s; box-shadow:0 8px 30px rgba(182,255,0,.5);
+    background:linear-gradient(135deg, var(--pastel-mint), var(--success));
+    color:#2a5a48; padding:12px 26px; border-radius:12px; font-weight:900;
+    z-index:10000; animation:slideUp .3s;
+    box-shadow:0 8px 26px rgba(143,217,182,.55);
   }
   @keyframes slideUp { from{bottom:-60px;opacity:0} to{bottom:20px;opacity:1} }
 
   .tabs { display:flex; gap:8px; margin-bottom:14px; }
   .tab {
     flex:1; padding:11px; text-align:center; border-radius:12px;
-    background:rgba(255,255,255,.1); cursor:pointer; font-weight:800; font-size:13px;
-    border:1px solid transparent; transition:all .2s;
+    background:#f0ebfa; cursor:pointer; font-weight:800; font-size:13px;
+    border:1px solid transparent; transition:all .2s; color:var(--text-mid);
   }
   .tab.active {
-    background:linear-gradient(135deg,var(--neon-magenta),var(--neon-pink));
-    box-shadow:0 4px 18px rgba(255,43,214,.5);
+    background:linear-gradient(135deg, var(--accent), var(--accent-strong));
+    color:#fff; box-shadow:0 4px 16px rgba(157,124,224,.4);
   }
-  .info-small { font-size:12px; opacity:.85; margin-top:6px; }
+  .info-small { font-size:12px; color:var(--text-soft); margin-top:6px; }
   .btn-row { display:flex; gap:8px; }
   .btn-row button { flex:1; }
 
   table { width:100%; border-collapse:collapse; font-size:13px; margin-top:10px; }
   th, td { padding:9px 8px; }
-  thead th { background:rgba(255,255,255,.15); font-size:11px; text-transform:uppercase; letter-spacing:.5px; }
-  tbody tr { border-bottom:1px solid rgba(255,255,255,.1); }
-  tbody td:last-child { font-weight:900; color:var(--neon-lime); text-align:center; }
+  thead th {
+    background:#f0ebfa; font-size:11px; text-transform:uppercase;
+    letter-spacing:.5px; color:var(--text-mid);
+  }
+  tbody tr { border-bottom:1px solid rgba(180,160,200,.2); }
+  tbody td:last-child { font-weight:900; color:#5a8a6a; text-align:center; }
+
+  .home-title {
+    background:linear-gradient(90deg,#b8a0e8,#ffb3c6,#a8d8f0);
+    -webkit-background-clip:text; background-clip:text; color:transparent;
+  }
 </style>
 </head>
 <body>
 <div class="container">
 
-  <!-- ===== PANTALLA INICIO ===== -->
+  <!-- ===== PANTALLA INICIO (solo docente) ===== -->
   <div id="screen-home" class="card">
-    <h1>🗳️ Votación Interactiva</h1>
-    <p style="opacity:.9;">Selecciona tu rol:</p>
+    <h1 class="home-title">🗳️ Votación Interactiva</h1>
+    <p style="color:var(--text-mid);">Acceso del administrador:</p>
     <button id="btnTeacher" onclick="showScreen('screen-teacher')">👨‍🏫 Docente (Administrador)</button>
-    <button id="btnStudent" class="secondary" onclick="showScreen('screen-vote')">🎓 Estudiante (Votar)</button>
+    <p class="info-small" style="margin-top:14px;text-align:center;">
+      Los estudiantes ingresan escaneando el código QR que se muestra en la pantalla del docente.
+    </p>
   </div>
 
   <!-- ===== PANTALLA DOCENTE ===== -->
@@ -203,9 +241,9 @@
 
       <h3 style="margin-top:18px;">🛠️ Configuración</h3>
       <label>Número de equipos (2-8):</label>
-      <input type="number" id="numTeams" min="2" max="8" value="5">
+      <input type="number" id="numTeams" min="2" max="8" value="7">
       <label>Nombres de equipos (separados por coma):</label>
-      <input type="text" id="teamNames" value="ROJO,AZUL,NARANJA,VERDE,AMARILLO">
+      <input type="text" id="teamNames" value="ROJO,AZUL,NARANJA,VERDE,AMARILLO,BLANCO,MORADO">
       <button class="lime" onclick="applyConfig()">Aplicar configuración</button>
 
       <label style="margin-top:16px;">Correo del docente (para envío de resumen):</label>
@@ -213,6 +251,7 @@
 
       <div class="btn-row" style="margin-top:16px;">
         <button class="danger" onclick="resetSession()">🔄 Reiniciar sesión</button>
+        <button class="secondary" onclick="showScreen('screen-home')">🏠 Inicio</button>
       </div>
     </div>
 
@@ -242,7 +281,6 @@
       <p class="info-small">No podrás votar por tu propio equipo.</p>
       <div id="teamSelectGrid" class="team-select-grid"></div>
       <button class="lime" onclick="confirmTeam()" style="margin-top:14px;">Continuar</button>
-      <button class="secondary" onclick="showScreen('screen-home')">Volver</button>
     </div>
 
     <div id="vote-step2" class="card hidden">
@@ -272,7 +310,7 @@ var CRITERIOS = [
 ];
 
 var state = {
-  teams:['ROJO','AZUL','NARANJA','VERDE','AMARILLO'],
+  teams:['ROJO','AZUL','NARANJA','VERDE','AMARILLO','BLANCO','MORADO'],
   votes:{},
   voterTeam:null,
   voterName:'',
@@ -305,7 +343,6 @@ function showScreen(id) {
     stopRankingLoop();
   }
   if (id === 'screen-vote') {
-    // Asegurar que el paso 1 esté visible
     document.getElementById('vote-step1').classList.remove('hidden');
     document.getElementById('vote-step2').classList.add('hidden');
     document.getElementById('vote-step3').classList.add('hidden');
@@ -424,7 +461,7 @@ function renderVoteTargets() {
     CRITERIOS.forEach(function(c) { state.currentVotes[team][c.key] = 0; });
 
     var card = document.createElement('div');
-    card.style.cssText = 'background:rgba(255,255,255,.06);border-radius:14px;padding:14px;margin-bottom:12px;border:1px solid rgba(255,255,255,.12);';
+    card.style.cssText = 'background:#faf6ff;border-radius:14px;padding:14px;margin-bottom:12px;border:1px solid rgba(180,160,200,.25);';
     card.innerHTML = '<h3 style="margin-bottom:8px;"><span class="team-badge ' + team + '">' + team + '</span></h3>';
 
     CRITERIOS.forEach(function(c) {
@@ -535,11 +572,11 @@ function computeTeamScores() {
 
 function teamColor(team) {
   var map = {
-    ROJO:'#ff4d4d', AZUL:'#00b8ff', NARANJA:'#ff9500',
-    VERDE:'#2ee66b', AMARILLO:'#ffe600'
+    ROJO:'#ff9aa2', AZUL:'#a0c4f0', NARANJA:'#ffb877',
+    VERDE:'#a4d8ad', AMARILLO:'#f7dd85', BLANCO:'#e0d8ec', MORADO:'#c4a8f0'
   };
   if (map[team]) return map[team];
-  var fallback = ['#00f0ff','#ff2bd6','#b6ff00','#ffb800','#ff4d8d','#9b59ff','#00ffb3','#ff7a00'];
+  var fallback = ['#ffb3c6','#b8d8ff','#ffd0a0','#c4eccb','#fff2b0','#e0d8ec','#dcc8ff','#a8d8f0'];
   var h = 0;
   for (var i = 0; i < team.length; i++) h = (h * 31 + team.charCodeAt(i)) % fallback.length;
   return fallback[Math.abs(h)];
@@ -573,7 +610,7 @@ function updateRanking() {
     CRITERIOS.forEach(function(c) {
       var critDiv = document.createElement('div');
       critDiv.style.cssText = 'margin-bottom:16px;';
-      critDiv.innerHTML = '<div style="font-weight:800;margin-bottom:6px;font-size:13px;color:var(--neon-cyan);">' + c.label + '</div>';
+      critDiv.innerHTML = '<div style="font-weight:800;margin-bottom:6px;font-size:13px;color:var(--text-mid);">' + c.label + '</div>';
       state.teams.forEach(function(team) {
         var val = scores[team].perCriterion[c.key];
         var pct = (val / 3) * 100;
@@ -602,13 +639,12 @@ function updateResumen() {
     html += '<p style="text-align:center;opacity:.8;">Aún no hay votos registrados.</p>';
   } else {
     html += '<div class="winner-box">' +
-      '<h2 style="color:#1a0033;">🏆 EQUIPO GANADOR</h2>' +
+      '<h2 style="color:#6b4a00;">🏆 EQUIPO GANADOR</h2>' +
       '<h1>' + winner[0] + '</h1>' +
       '<p style="font-size:20px;font-weight:900;margin:6px 0;">Promedio: ' + winner[1].overall.toFixed(2) + ' / 3</p>' +
       '</div>';
   }
 
-  // Gráfica de barras: promedio general
   html += '<h3 style="margin-top:20px;">📊 Promedio general por equipo</h3>';
   sorted.forEach(function(pair, idx) {
     var team = pair[0], data = pair[1];
@@ -620,11 +656,10 @@ function updateResumen() {
       '</div>';
   });
 
-  // Gráfica de barras por criterio
   html += '<h3 style="margin-top:20px;">📈 Comparativa por criterio</h3>';
   CRITERIOS.forEach(function(c) {
     html += '<div style="margin-bottom:16px;">' +
-      '<div style="font-weight:800;font-size:13px;color:var(--neon-cyan);margin-bottom:6px;">' + c.label + '</div>';
+      '<div style="font-weight:800;font-size:13px;color:var(--text-mid);margin-bottom:6px;">' + c.label + '</div>';
     state.teams.forEach(function(team) {
       var val = scores[team].perCriterion[c.key];
       var pct = (val / 3) * 100;
@@ -636,7 +671,6 @@ function updateResumen() {
     html += '</div>';
   });
 
-  // Tabla
   html += '<h3 style="margin-top:16px;">📋 Tabla comparativa</h3>';
   html += '<div style="overflow-x:auto;"><table><thead><tr><th style="text-align:left;">Equipo</th>';
   CRITERIOS.forEach(function(c) { html += '<th>' + c.label.split(' ')[0] + '</th>'; });
@@ -692,8 +726,14 @@ function launchConfetti() {
   var duration = 2000;
   var end = Date.now() + duration;
   (function frame() {
-    confetti({ particleCount: 6, angle: 60, spread: 55, origin: { x: 0 } });
-    confetti({ particleCount: 6, angle: 120, spread: 55, origin: { x: 1 } });
+    confetti({
+      particleCount: 6, angle: 60, spread: 55, origin: { x: 0 },
+      colors: ['#ffd6e0','#c8f0e0','#d9ccff','#ffe0c2','#fff3b0','#cfe8ff']
+    });
+    confetti({
+      particleCount: 6, angle: 120, spread: 55, origin: { x: 1 },
+      colors: ['#ffd6e0','#c8f0e0','#d9ccff','#ffe0c2','#fff3b0','#cfe8ff']
+    });
     if (Date.now() < end) requestAnimationFrame(frame);
   })();
 }
@@ -747,15 +787,12 @@ function initApp() {
   try {
     initVotes();
     renderTeamSelect();
-    // Asegurar que la pantalla de inicio sea visible al arrancar
     document.getElementById('screen-home').classList.remove('hidden');
     document.getElementById('screen-teacher').classList.add('hidden');
     document.getElementById('screen-vote').classList.add('hidden');
-    // Si la URL trae #vote, ir directo a votación
     if (window.location.hash === '#vote') {
       showScreen('screen-vote');
     }
-    // Auto-aplicar config inicial
     document.getElementById('teamNames').value = state.teams.join(',');
     document.getElementById('numTeams').value = state.teams.length;
   } catch (e) {
@@ -764,7 +801,6 @@ function initApp() {
   }
 }
 
-// Ejecutar cuando el DOM esté listo
 if (document.readyState === 'loading') {
   document.addEventListener('DOMContentLoaded', initApp);
 } else {
