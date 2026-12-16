@@ -72,11 +72,13 @@
   .hidden { display:none !important; }
 
   .team-badge {
-    display:inline-block; padding:6px 14px; border-radius:999px;
+    display:inline-flex; align-items:center; gap:6px;
+    padding:6px 14px; border-radius:999px;
     font-weight:900; font-size:14px; margin:4px;
     box-shadow:0 2px 8px rgba(0,0,0,.08);
     border:1px solid rgba(0,0,0,.05);
   }
+  .team-icon { font-size:16px; line-height:1; }
   .ROJO     { background:linear-gradient(135deg,#ffb3ba,#ff9aa2); color:#7a2a35; }
   .AZUL     { background:linear-gradient(135deg,#b8d8ff,#a0c4f0); color:#2a4a7a; }
   .NARANJA  { background:linear-gradient(135deg,#ffd0a0,#ffb877); color:#7a4520; }
@@ -107,9 +109,11 @@
   }
   .team-select-grid { display:grid; grid-template-columns:repeat(2,1fr); gap:12px; margin-top:10px; }
   .team-option {
-    padding:18px; border-radius:14px; text-align:center; font-weight:900; font-size:15px;
+    padding:16px 10px; border-radius:14px; text-align:center; font-weight:900; font-size:14px;
     cursor:pointer; border:3px solid transparent; transition:all .2s;
+    display:flex; flex-direction:column; align-items:center; gap:6px;
   }
+  .team-option .team-icon { font-size:26px; }
   .team-option.selected {
     border-color:var(--accent-strong); transform:scale(1.05);
     box-shadow:0 0 22px rgba(157,124,224,.55);
@@ -132,7 +136,12 @@
   }
 
   .bar-container { margin:8px 0; }
-  .bar-label { font-size:13px; margin-bottom:4px; display:flex; justify-content:space-between; color:var(--text-mid); font-weight:700; }
+  .bar-label {
+    font-size:13px; margin-bottom:4px; display:flex; justify-content:space-between;
+    align-items:center; color:var(--text-mid); font-weight:700;
+  }
+  .bar-label .team-side { display:flex; align-items:center; gap:6px; }
+  .bar-label .team-side .team-icon { font-size:18px; }
   .bar-bg { background:#ede6f7; height:28px; border-radius:14px; overflow:hidden; }
   .bar-fill { height:100%; border-radius:14px; transition:width .9s ease; display:flex; align-items:center; justify-content:flex-end; padding-right:10px; color:#fff; font-weight:900; font-size:13px; }
 
@@ -144,7 +153,8 @@
     border:2px solid #ffdd88;
   }
   @keyframes pulse { 0%,100%{transform:scale(1)} 50%{transform:scale(1.02)} }
-  .winner-box h1 { color:#6b4a00; font-size:40px; margin:6px 0; }
+  .winner-box h1 { color:#6b4a00; font-size:40px; margin:6px 0; display:flex; align-items:center; justify-content:center; gap:10px; }
+  .winner-box .winner-icon { font-size:44px; }
 
   .toast {
     position:fixed; bottom:20px; left:50%; transform:translateX(-50%);
@@ -181,34 +191,6 @@
     -webkit-background-clip:text; background-clip:text; color:transparent;
   }
 
-  .orden-item {
-    display:flex; align-items:center; gap:8px; padding:10px 12px; margin:6px 0;
-    background:#faf6ff; border-radius:12px; border:1px solid var(--border);
-  }
-  .orden-item.active {
-    background:linear-gradient(90deg,#e8f8f0,#d4f0e2);
-    border-color:var(--success);
-    box-shadow:0 0 14px rgba(143,217,182,.45);
-  }
-  .orden-num {
-    width:30px; height:30px; border-radius:50%;
-    background:var(--accent); color:#fff; font-weight:900;
-    display:flex; align-items:center; justify-content:center; font-size:13px;
-    flex-shrink:0;
-  }
-  .orden-item.active .orden-num { background:var(--success); }
-  .orden-name { flex:1; font-weight:800; }
-  .orden-status {
-    font-size:10px; font-weight:900; padding:3px 8px; border-radius:999px;
-    background:#e8e0f5; color:var(--text-mid);
-  }
-  .orden-item.active .orden-status { background:var(--success); color:#fff; }
-  .orden-actions { display:flex; gap:4px; }
-  .orden-actions button {
-    width:auto; padding:5px 8px; font-size:11px; margin:0;
-    border-radius:8px;
-  }
-
   .reset-link {
     display:inline-block; margin-top:24px; padding:6px 10px;
     font-size:11px; color:#b0a8c0; text-decoration:underline;
@@ -216,6 +198,14 @@
     box-shadow:none; width:auto;
   }
   .reset-link:hover { color:#8a7f9a; background:none; box-shadow:none; filter:none; }
+
+  .credits-link {
+    display:inline-block; margin-top:6px; padding:6px 10px;
+    font-size:11px; color:#b0a8c0; text-decoration:underline;
+    cursor:pointer; background:none; border:none; font-weight:600;
+    box-shadow:none; width:auto;
+  }
+  .credits-link:hover { color:#8a7f9a; background:none; box-shadow:none; filter:none; }
 
   .anon-note {
     background:#f0faf4; border-left:4px solid var(--success);
@@ -231,45 +221,43 @@
   }
   .grupo-activo-box .grupo-nombre {
     font-size:30px; font-weight:900; margin:10px 0;
+    display:flex; align-items:center; justify-content:center; gap:10px;
   }
+  .grupo-activo-box .grupo-nombre .team-icon { font-size:34px; }
   .grupo-activo-box .grupo-label {
     font-size:12px; color:var(--text-mid); text-transform:uppercase; letter-spacing:1.2px; font-weight:700;
   }
 
-  .next-box {
-    text-align:center; padding:26px; border-radius:18px;
-    background:linear-gradient(135deg, #e8f4ff, #d4e8ff);
-    border:2px solid var(--pastel-sky);
-    margin:10px 0;
+  /* Modal de créditos */
+  .modal-overlay {
+    position:fixed; inset:0; z-index:10001;
+    background:rgba(74,63,85,0.55);
+    backdrop-filter:blur(4px);
+    display:flex; align-items:center; justify-content:center;
+    padding:20px;
+    animation:fadeIn .25s;
   }
-  .next-box .next-label {
-    font-size:13px; color:var(--text-mid); text-transform:uppercase;
-    letter-spacing:1.2px; font-weight:700; margin-bottom:6px;
+  @keyframes fadeIn { from{opacity:0} to{opacity:1} }
+  .modal-box {
+    background:#fff; border-radius:20px; padding:26px 22px;
+    max-width:420px; width:100%;
+    box-shadow:0 20px 60px rgba(0,0,0,.25);
+    border:2px solid var(--pastel-lavender);
+    animation:popIn .3s;
+    text-align:center;
   }
-  .next-box .next-name {
-    font-size:34px; font-weight:900; margin:10px 0;
+  @keyframes popIn { from{transform:scale(.85);opacity:0} to{transform:scale(1);opacity:1} }
+  .modal-box h2 {
+    background:linear-gradient(90deg,#b8a0e8,#ffb3c6,#a8d8f0);
+    -webkit-background-clip:text; background-clip:text; color:transparent;
+    font-size:22px; margin-bottom:14px;
   }
-  .next-box.waiting {
-    background:linear-gradient(135deg, #fff4e0, #ffe8c8);
-    border-color:var(--pastel-peach);
-  }
-
-  .sync-bar {
-    display:flex; justify-content:space-between; align-items:center;
-    margin-bottom:10px; padding:8px 12px; border-radius:10px;
-    background:#f0faf4; border:1px solid var(--success);
-    font-size:12px; color:#2a5a48; font-weight:700;
-  }
-  .sync-bar .sync-dot {
-    width:8px; height:8px; border-radius:50%; background:var(--success);
-    display:inline-block; margin-right:6px;
-    animation:blink 1.5s infinite;
-  }
-  @keyframes blink { 0%,100%{opacity:1} 50%{opacity:.3} }
-  .sync-bar .btn-mini {
-    width:auto; padding:5px 12px; font-size:11px; margin:0;
-    background:linear-gradient(135deg, var(--pastel-mint), var(--success));
-    color:#2a5a48; box-shadow:none;
+  .modal-box p { color:var(--text-mid); font-size:14px; line-height:1.5; margin:8px 0; }
+  .modal-box .credits-name { font-weight:900; color:var(--text-dark); font-size:15px; }
+  .modal-box button {
+    margin-top:16px;
+    background:linear-gradient(135deg, var(--accent), var(--accent-strong));
+    color:#fff;
   }
 </style>
 </head>
@@ -290,7 +278,6 @@
   <div id="screen-teacher" class="card hidden">
     <div class="tabs">
       <div class="tab active" data-tab="tab-config" onclick="switchTab('tab-config')">⚙️ Config</div>
-      <div class="tab" data-tab="tab-orden" onclick="switchTab('tab-orden')">🎬 Orden</div>
       <div class="tab" data-tab="tab-ranking" onclick="switchTab('tab-ranking')">🏆 Ranking</div>
       <div class="tab" data-tab="tab-resumen" onclick="switchTab('tab-resumen')">📊 Resumen</div>
     </div>
@@ -311,16 +298,9 @@
       <button class="secondary" style="margin-top:18px;" onclick="showScreen('screen-home')">🏠 Inicio</button>
       <div style="text-align:center;">
         <button class="reset-link" onclick="resetSession()">🔄 Reiniciar sesión</button>
+        <br>
+        <button class="credits-link" onclick="openCredits()">ℹ️ Créditos</button>
       </div>
-    </div>
-
-    <div id="tab-orden" class="hidden">
-      <h3>🎬 Orden de presentación</h3>
-      <p class="info-small">Arrastra con las flechas para ordenar los grupos. Activa el grupo que está presentándose ahora. Los estudiantes verán automáticamente el grupo activo (sincronización en vivo cada 1 segundo).</p>
-
-      <div id="ordenList" style="margin-top:14px;"></div>
-
-      <p class="info-small" id="ordenInfo" style="margin-top:12px;"></p>
     </div>
 
     <div id="tab-ranking" class="hidden">
@@ -338,14 +318,6 @@
 
   <!-- ===== PANTALLA VOTACIÓN ===== -->
   <div id="screen-vote" class="hidden">
-    <!-- Barra de sincronización -->
-    <div class="card" style="padding:10px 14px;margin-bottom:10px;">
-      <div class="sync-bar" style="margin-bottom:0;background:transparent;border:none;padding:0;">
-        <span><span class="sync-dot"></span>Grupo en turno: <b id="syncActiveTeam">—</b></span>
-        <button class="btn-mini" onclick="forceSyncVote()">🔄 Actualizar</button>
-      </div>
-    </div>
-
     <!-- PASO 1 -->
     <div id="vote-step1" class="card">
       <h2>🔒 Votación anónima</h2>
@@ -353,17 +325,20 @@
         Tu voto es <b>anónimo</b>. No se guarda tu nombre ni ningún dato personal. Solo se registra tu equipo para evitar que votes por ti mismo.
       </div>
 
-      <div id="grupoActivoBox"></div>
-
-      <label style="margin-top:14px;">¿A qué equipo perteneces?</label>
+      <label style="margin-top:6px;">1️⃣ ¿A qué equipo perteneces?</label>
       <p class="info-small">No podrás votar por tu propio equipo.</p>
       <div id="teamSelectGrid" class="team-select-grid"></div>
+
+      <label style="margin-top:18px;">2️⃣ ¿A qué grupo quieres votar?</label>
+      <p class="info-small">Selecciona un grupo (uno a la vez). No puede ser tu propio equipo.</p>
+      <div id="targetSelectGrid" class="team-select-grid"></div>
+
       <button class="lime" onclick="confirmTeam()" style="margin-top:14px;">Continuar</button>
     </div>
 
     <!-- PASO 2 -->
     <div id="vote-step2" class="card hidden">
-      <h2>🗳️ Vota al grupo en turno</h2>
+      <h2>🗳️ Vota al grupo seleccionado</h2>
       <div id="grupoActivoVoteBox"></div>
       <p class="info-small">
         Tu equipo: <span id="myTeamDisplay" class="team-badge"></span>
@@ -377,11 +352,22 @@
     <div id="vote-step3" class="card hidden">
       <h2 style="text-align:center;">✅ Voto registrado</h2>
       <p style="text-align:center;color:var(--text-mid);">Gracias por tu voto anónimo.</p>
-      <div id="nextGrupoBox"></div>
       <button class="secondary" style="margin-top:14px;" onclick="resetVoter()">Votar de nuevo (otro estudiante)</button>
     </div>
   </div>
 
+</div>
+
+<!-- ===== MODAL CRÉDITOS ===== -->
+<div id="creditsModal" class="modal-overlay hidden" onclick="closeCredits(event)">
+  <div class="modal-box" onclick="event.stopPropagation()">
+    <h2>✨ Créditos</h2>
+    <p>Aplicación de <span class="credits-name">Votación Interactiva por Equipos</span></p>
+    <p>Diseño y desarrollo para uso educativo.</p>
+    <p style="margin-top:14px;font-size:13px;">Tecnologías: HTML5, CSS3, JavaScript, QRCode Generator, Canvas Confetti.</p>
+    <p style="font-size:13px;">Votación 100% anónima · Sin persistencia de datos.</p>
+    <button onclick="closeCredits()">Cerrar</button>
+  </div>
 </div>
 
 <script>
@@ -393,66 +379,32 @@ var CRITERIOS = [
   { key:'participacion', label:'PARTICIPACIÓN DE LOS INTEGRANTES' }
 ];
 
+/* ================= ICONOS DE EQUIPOS ================= */
+var TEAM_ICONS = {
+  ROJO:'🔴', AZUL:'🔵', NARANJA:'🟠', VERDE:'🟢',
+  AMARILLO:'🟡', BLANCO:'⚪', MORADO:'🟣'
+};
+
+function getTeamIcon(team) {
+  if (TEAM_ICONS[team]) return TEAM_ICONS[team];
+  // Fallback por hash para equipos personalizados
+  var pool = ['⭐','🌟','✨','💎','🎯','🚀','🌈','🔥','🌊','🌿','🌸','🍀'];
+  var h = 0;
+  for (var i = 0; i < team.length; i++) h = (h * 31 + team.charCodeAt(i)) % pool.length;
+  return pool[Math.abs(h)];
+}
+
 /* ================= ESTADO ================= */
 var state = {
   teams:['ROJO','AZUL','NARANJA','VERDE','AMARILLO','BLANCO','MORADO'],
-  orden:[],
-  activeTeam:null,
   votes:{},
   voterTeam:null,
+  targetTeam:null,
   currentVotes:{},
   voteCount:0,
   rankingInterval:null,
-  syncInterval:null,
-  audioCtx:null,
-  lastSyncSnapshot:null
+  audioCtx:null
 };
-
-/* ================= PERSISTENCIA (localStorage) ================= */
-var LS_KEY = 'votacion_state_v1';
-
-function saveState() {
-  try {
-    var snapshot = {
-      teams: state.teams,
-      orden: state.orden,
-      activeTeam: state.activeTeam,
-      votes: state.votes,
-      voteCount: state.voteCount
-    };
-    localStorage.setItem(LS_KEY, JSON.stringify(snapshot));
-  } catch (e) { console.warn('No se pudo guardar estado', e); }
-}
-
-function loadState() {
-  try {
-    var raw = localStorage.getItem(LS_KEY);
-    if (!raw) return false;
-    var snapshot = JSON.parse(raw);
-    if (!snapshot || !snapshot.teams || !snapshot.teams.length) return false;
-    state.teams = snapshot.teams;
-    state.orden = snapshot.orden || snapshot.teams.slice();
-    state.activeTeam = snapshot.activeTeam || state.orden[0];
-    state.votes = snapshot.votes || {};
-    state.voteCount = snapshot.voteCount || 0;
-    ensureVotesForAll();
-    return true;
-  } catch (e) {
-    console.warn('No se pudo cargar estado', e);
-    return false;
-  }
-}
-
-function initState() {
-  if (!loadState()) {
-    state.orden = state.teams.slice();
-    state.activeTeam = state.orden[0] || null;
-    initVotes();
-  }
-  state.voterTeam = null;
-  state.currentVotes = {};
-  state.lastSyncSnapshot = null;
-}
 
 function initVotes() {
   state.votes = {};
@@ -472,13 +424,6 @@ function ensureVotesForAll() {
   });
 }
 
-function getNextTeam() {
-  if (!state.activeTeam) return null;
-  var idx = state.orden.indexOf(state.activeTeam);
-  if (idx === -1) return null;
-  return state.orden[idx + 1] || null;
-}
-
 /* ================= AUDIO ================= */
 function ensureAudio() {
   try {
@@ -490,96 +435,6 @@ function ensureAudio() {
 }
 document.addEventListener('click', ensureAudio, { once:true });
 document.addEventListener('touchstart', ensureAudio, { once:true });
-
-/* ================= SINCRONIZACIÓN EN VIVO ================= */
-function startVoteSync() {
-  stopVoteSync();
-  state.syncInterval = setInterval(function() {
-    syncVoteScreen();
-  }, 1000);
-  syncVoteScreen();
-}
-
-function stopVoteSync() {
-  if (state.syncInterval) { clearInterval(state.syncInterval); state.syncInterval = null; }
-}
-
-function syncVoteScreen() {
-  // Recargar estado desde localStorage (por si el docente cambió algo en otra pestaña)
-  try {
-    var raw = localStorage.getItem(LS_KEY);
-    if (!raw) return;
-    var snapshot = JSON.parse(raw);
-    if (!snapshot) return;
-
-    var changed = false;
-    if (snapshot.activeTeam !== state.activeTeam) {
-      state.activeTeam = snapshot.activeTeam;
-      changed = true;
-    }
-    if (snapshot.orden && JSON.stringify(snapshot.orden) !== JSON.stringify(state.orden)) {
-      state.orden = snapshot.orden;
-      changed = true;
-    }
-    if (snapshot.teams && JSON.stringify(snapshot.teams) !== JSON.stringify(state.teams)) {
-      state.teams = snapshot.teams;
-      changed = true;
-    }
-    // Sincronizar votos (para ranking del docente, aunque el estudiante no lo usa)
-    if (snapshot.votes) state.votes = snapshot.votes;
-    if (typeof snapshot.voteCount === 'number') state.voteCount = snapshot.voteCount;
-
-    // Actualizar UI
-    updateSyncBar();
-    renderGrupoActivoBox();
-    if (changed) {
-      // Si el grupo activo cambió mientras el estudiante está votando, avisarle
-      if (isVotingInProgress()) {
-        showGroupChangedAlert();
-      }
-      renderTeamSelect();
-      renderGrupoActivoVoteBox();
-    }
-  } catch (e) {
-    // Silencioso
-  }
-}
-
-function updateSyncBar() {
-  var el = document.getElementById('syncActiveTeam');
-  if (el) el.textContent = state.activeTeam || '—';
-}
-
-function isVotingInProgress() {
-  var step2 = document.getElementById('vote-step2');
-  return step2 && !step2.classList.contains('hidden');
-}
-
-function showGroupChangedAlert() {
-  // Reiniciar el flujo para que el estudiante vote al nuevo grupo activo
-  if (state.currentVotes && Object.keys(state.currentVotes).length > 0) {
-    var yaVotado = false;
-    Object.values(state.currentVotes).forEach(function(tv) {
-      Object.values(tv).forEach(function(v) { if (v > 0) yaVotado = true; });
-    });
-    if (yaVotado) {
-      toast('🎬 El grupo en turno cambió. Vuelve a votar.');
-    }
-  }
-  // Resetear votante
-  state.voterTeam = null;
-  state.currentVotes = {};
-  document.querySelectorAll('.team-option').forEach(function(o) { o.classList.remove('selected'); });
-  document.getElementById('vote-step2').classList.add('hidden');
-  document.getElementById('vote-step3').classList.add('hidden');
-  document.getElementById('vote-step1').classList.remove('hidden');
-  renderGrupoActivoBox();
-}
-
-function forceSyncVote() {
-  syncVoteScreen();
-  toast('🔄 Sincronizado');
-}
 
 /* ================= NAVEGACIÓN ================= */
 function showScreen(id) {
@@ -593,24 +448,20 @@ function showScreen(id) {
   if (id === 'screen-teacher') {
     generateQR();
     startRankingLoop();
-    stopVoteSync();
-    renderOrden();
     updateRankingBars();
     updateResumen();
   } else if (id === 'screen-vote') {
     stopRankingLoop();
-    startVoteSync();
     state.voterTeam = null;
+    state.targetTeam = null;
     state.currentVotes = {};
     document.getElementById('vote-step1').classList.remove('hidden');
     document.getElementById('vote-step2').classList.add('hidden');
     document.getElementById('vote-step3').classList.add('hidden');
     renderTeamSelect();
-    renderGrupoActivoBox();
-    updateSyncBar();
+    renderTargetSelect();
   } else {
     stopRankingLoop();
-    stopVoteSync();
   }
 }
 
@@ -618,13 +469,12 @@ function switchTab(tabId) {
   document.querySelectorAll('.tab').forEach(function(t) { t.classList.remove('active'); });
   var activeTab = document.querySelector('[data-tab="' + tabId + '"]');
   if (activeTab) activeTab.classList.add('active');
-  ['tab-config','tab-orden','tab-ranking','tab-resumen'].forEach(function(t) {
+  ['tab-config','tab-ranking','tab-resumen'].forEach(function(t) {
     document.getElementById(t).classList.add('hidden');
   });
   document.getElementById(tabId).classList.remove('hidden');
   if (tabId === 'tab-ranking') updateRankingBars();
   if (tabId === 'tab-resumen') updateResumen();
-  if (tabId === 'tab-orden') renderOrden();
   if (document.getElementById('screen-teacher').classList.contains('hidden') === false) {
     startRankingLoop();
   }
@@ -643,93 +493,21 @@ function applyConfig() {
   document.getElementById('teamNames').value = state.teams.join(',');
   document.getElementById('numTeams').value = state.teams.length;
 
-  var nuevoOrden = [];
-  state.orden.forEach(function(t) {
-    if (state.teams.indexOf(t) !== -1) nuevoOrden.push(t);
-  });
-  state.teams.forEach(function(t) {
-    if (nuevoOrden.indexOf(t) === -1) nuevoOrden.push(t);
-  });
-  state.orden = nuevoOrden;
-  if (state.teams.indexOf(state.activeTeam) === -1) {
-    state.activeTeam = state.orden[0] || null;
-  }
-
   initVotes();
   if (state.voterTeam && state.teams.indexOf(state.voterTeam) === -1) {
     state.voterTeam = null;
     state.currentVotes = {};
   }
+  if (state.targetTeam && state.teams.indexOf(state.targetTeam) === -1) {
+    state.targetTeam = null;
+  }
 
-  saveState();
   renderTeamSelect();
-  renderGrupoActivoBox();
+  renderTargetSelect();
   generateQR();
-  renderOrden();
   updateRankingBars();
   updateResumen();
   toast('✅ Configuración aplicada');
-}
-
-/* ================= ORDEN DE PRESENTACIÓN ================= */
-function renderOrden() {
-  var list = document.getElementById('ordenList');
-  if (!list) return;
-  list.innerHTML = '';
-
-  state.orden.forEach(function(team, idx) {
-    var div = document.createElement('div');
-    div.className = 'orden-item' + (team === state.activeTeam ? ' active' : '');
-    var isActive = team === state.activeTeam;
-    div.innerHTML =
-      '<div class="orden-num">' + (idx + 1) + '</div>' +
-      '<div class="orden-name"><span class="team-badge ' + team + '">' + team + '</span></div>' +
-      '<div class="orden-status">' + (isActive ? 'EN TURNO' : 'en espera') + '</div>' +
-      '<div class="orden-actions">' +
-        (idx > 0 ? '<button class="secondary" onclick="moveOrden(' + idx + ',-1)">↑</button>' : '') +
-        (idx < state.orden.length - 1 ? '<button class="secondary" onclick="moveOrden(' + idx + ',1)">↓</button>' : '') +
-        (!isActive ? '<button class="lime" onclick="activarGrupo(\'' + team + '\')">Activar</button>' : '') +
-      '</div>';
-    list.appendChild(div);
-  });
-
-  var info = document.getElementById('ordenInfo');
-  if (info) {
-    info.textContent = state.activeTeam
-      ? 'Grupo en turno: ' + state.activeTeam + ' · Votos recibidos: ' + countVotesTeam(state.activeTeam)
-      : 'Ningún grupo activo.';
-  }
-}
-
-function countVotesTeam(team) {
-  if (!state.votes[team]) return 0;
-  var n = 0;
-  CRITERIOS.forEach(function(c) { n += state.votes[team][c.key].count; });
-  return n;
-}
-
-function moveOrden(idx, delta) {
-  var newIdx = idx + delta;
-  if (newIdx < 0 || newIdx >= state.orden.length) return;
-  var temp = state.orden[idx];
-  state.orden[idx] = state.orden[newIdx];
-  state.orden[newIdx] = temp;
-  saveState();
-  renderOrden();
-}
-
-function activarGrupo(team) {
-  if (state.teams.indexOf(team) === -1) return;
-  state.activeTeam = team;
-  state.voterTeam = null;
-  state.currentVotes = {};
-  saveState();
-  renderOrden();
-  renderGrupoActivoBox();
-  renderTeamSelect();
-  updateRankingBars();
-  updateResumen();
-  toast('🎬 Grupo en turno: ' + team);
 }
 
 /* ================= QR ================= */
@@ -765,38 +543,6 @@ function toggleQRZoom() {
 }
 
 /* ================= VOTACIÓN ================= */
-function renderGrupoActivoBox() {
-  var box = document.getElementById('grupoActivoBox');
-  if (!box) return;
-  if (!state.activeTeam) {
-    box.innerHTML = '<p class="info-small" style="color:#c00;">No hay grupo activo. Espera indicaciones del docente.</p>';
-    return;
-  }
-  box.innerHTML =
-    '<div class="grupo-activo-box">' +
-      '<div class="grupo-label">Grupo en turno</div>' +
-      '<div class="grupo-nombre"><span class="team-badge ' + state.activeTeam + '" style="font-size:22px;padding:10px 22px;">' + state.activeTeam + '</span></div>' +
-    '</div>';
-}
-
-function renderGrupoActivoVoteBox() {
-  var box = document.getElementById('grupoActivoVoteBox');
-  if (!box) return;
-  if (!state.activeTeam) {
-    box.innerHTML = '<p class="info-small" style="color:#c00;">No hay grupo activo.</p>';
-    return;
-  }
-  if (state.activeTeam === state.voterTeam) {
-    box.innerHTML = '<div class="anon-note" style="background:#fff0f0;border-left-color:#ff9aa2;color:#7a2a35;">' +
-      '⚠️ Tu equipo (<b>' + state.voterTeam + '</b>) es el grupo en turno. No puedes votar por ti mismo.</div>';
-  } else {
-    box.innerHTML = '<div class="grupo-activo-box">' +
-      '<div class="grupo-label">Califica al grupo</div>' +
-      '<div class="grupo-nombre"><span class="team-badge ' + state.activeTeam + '" style="font-size:24px;padding:10px 24px;">' + state.activeTeam + '</span></div>' +
-      '</div>';
-  }
-}
-
 function renderTeamSelect() {
   var grid = document.getElementById('teamSelectGrid');
   if (!grid) return;
@@ -804,35 +550,76 @@ function renderTeamSelect() {
   state.teams.forEach(function(t) {
     var div = document.createElement('div');
     div.className = 'team-option team-badge ' + t;
-    div.textContent = t;
+    div.innerHTML = '<span class="team-icon">' + getTeamIcon(t) + '</span><span>' + t + '</span>';
     if (state.voterTeam === t) div.classList.add('selected');
     div.onclick = function() { selectVoterTeam(t, div); };
     grid.appendChild(div);
   });
 }
 
+function renderTargetSelect() {
+  var grid = document.getElementById('targetSelectGrid');
+  if (!grid) return;
+  grid.innerHTML = '';
+  state.teams.forEach(function(t) {
+    if (t === state.voterTeam) return; // excluir el propio equipo
+    var div = document.createElement('div');
+    div.className = 'team-option team-badge ' + t;
+    div.innerHTML = '<span class="team-icon">' + getTeamIcon(t) + '</span><span>' + t + '</span>';
+    if (state.targetTeam === t) div.classList.add('selected');
+    div.onclick = function() { selectTargetTeam(t, div); };
+    grid.appendChild(div);
+  });
+}
+
 function selectVoterTeam(team, el) {
-  document.querySelectorAll('.team-option').forEach(function(o) { o.classList.remove('selected'); });
+  document.querySelectorAll('#teamSelectGrid .team-option').forEach(function(o) { o.classList.remove('selected'); });
   el.classList.add('selected');
   state.voterTeam = team;
+  // Si el objetivo era el mismo, limpiarlo
+  if (state.targetTeam === team) state.targetTeam = null;
+  renderTargetSelect();
+  ensureAudio();
+}
+
+function selectTargetTeam(team, el) {
+  document.querySelectorAll('#targetSelectGrid .team-option').forEach(function(o) { o.classList.remove('selected'); });
+  el.classList.add('selected');
+  state.targetTeam = team;
   ensureAudio();
 }
 
 function confirmTeam() {
-  if (!state.voterTeam) { alert('Selecciona tu equipo'); return; }
-  if (!state.activeTeam) { alert('No hay grupo activo. Espera indicaciones del docente.'); return; }
-  if (state.activeTeam === state.voterTeam) {
-    alert('Tu equipo es el grupo en turno. No puedes votar por ti mismo.');
+  if (!state.voterTeam) { alert('Selecciona tu propio equipo'); return; }
+  if (!state.targetTeam) { alert('Selecciona el grupo al que quieres votar'); return; }
+  if (state.targetTeam === state.voterTeam) {
+    alert('No puedes votar por tu propio equipo.');
     return;
   }
   renderVoteTargets();
   document.getElementById('vote-step1').classList.add('hidden');
   document.getElementById('vote-step2').classList.remove('hidden');
   var badge = document.getElementById('myTeamDisplay');
-  badge.textContent = state.voterTeam;
+  badge.innerHTML = '<span class="team-icon">' + getTeamIcon(state.voterTeam) + '</span>' + state.voterTeam;
   badge.className = 'team-badge ' + state.voterTeam;
   renderGrupoActivoVoteBox();
   playSound('click');
+}
+
+function renderGrupoActivoVoteBox() {
+  var box = document.getElementById('grupoActivoVoteBox');
+  if (!box) return;
+  if (!state.targetTeam) {
+    box.innerHTML = '<p class="info-small" style="color:#c00;">No hay grupo seleccionado.</p>';
+    return;
+  }
+  box.innerHTML = '<div class="grupo-activo-box">' +
+    '<div class="grupo-label">Califica al grupo</div>' +
+    '<div class="grupo-nombre">' +
+      '<span class="team-icon">' + getTeamIcon(state.targetTeam) + '</span>' +
+      '<span class="team-badge ' + state.targetTeam + '" style="font-size:22px;padding:10px 22px;">' + state.targetTeam + '</span>' +
+    '</div>' +
+    '</div>';
 }
 
 function renderVoteTargets() {
@@ -841,18 +628,12 @@ function renderVoteTargets() {
   container.innerHTML = '';
   state.currentVotes = {};
 
-  var team = state.activeTeam;
+  var team = state.targetTeam;
   if (!team) {
-    container.innerHTML = '<p>No hay grupo activo.</p>';
+    container.innerHTML = '<p>No hay grupo seleccionado.</p>';
     document.getElementById('submitVotesBtn').disabled = true;
     return;
   }
-  if (team === state.voterTeam) {
-    container.innerHTML = '<p>No puedes votar por tu propio equipo.</p>';
-    document.getElementById('submitVotesBtn').disabled = true;
-    return;
-  }
-
   document.getElementById('submitVotesBtn').disabled = false;
 
   state.currentVotes[team] = {};
@@ -860,7 +641,9 @@ function renderVoteTargets() {
 
   var card = document.createElement('div');
   card.style.cssText = 'background:#faf6ff;border-radius:14px;padding:14px;margin-bottom:12px;border:1px solid rgba(180,160,200,.25);';
-  card.innerHTML = '<h3 style="margin-bottom:8px;"><span class="team-badge ' + team + '">' + team + '</span></h3>';
+  card.innerHTML = '<h3 style="margin-bottom:8px;display:flex;align-items:center;gap:8px;">' +
+    '<span class="team-icon" style="font-size:24px;">' + getTeamIcon(team) + '</span>' +
+    '<span class="team-badge ' + team + '">' + team + '</span></h3>';
 
   CRITERIOS.forEach(function(c) {
     var row = document.createElement('div');
@@ -903,8 +686,8 @@ function updateVoteProgress() {
 
 function submitVotes() {
   ensureAudio();
-  var team = state.activeTeam;
-  if (!team) { alert('No hay grupo activo.'); return; }
+  var team = state.targetTeam;
+  if (!team) { alert('No hay grupo seleccionado.'); return; }
   if (team === state.voterTeam) { alert('No puedes votar por tu propio equipo.'); return; }
 
   var total = 0, done = 0;
@@ -928,43 +711,22 @@ function submitVotes() {
     });
   });
   state.voteCount++;
-  saveState();
   checkConfetti();
   playSound('success');
 
-  showNextGroupScreen();
-}
-
-function showNextGroupScreen() {
-  var next = getNextTeam();
-  var box = document.getElementById('nextGrupoBox');
-  if (!box) return;
-  if (next) {
-    box.innerHTML =
-      '<div class="next-box">' +
-        '<div class="next-label">Siguiente grupo en la lista</div>' +
-        '<div class="next-name"><span class="team-badge ' + next + '" style="font-size:26px;padding:10px 24px;">' + next + '</span></div>' +
-        '<p class="info-small" style="margin-top:8px;">El docente activará este grupo cuando esté en turno.</p>' +
-      '</div>';
-  } else {
-    box.innerHTML =
-      '<div class="next-box waiting">' +
-        '<div class="next-label">Fin de la lista</div>' +
-        '<p style="font-size:15px;font-weight:700;margin:10px 0;">No hay más grupos en el orden de presentación.</p>' +
-        '<p class="info-small">Espera indicaciones del docente.</p>' +
-      '</div>';
-  }
   document.getElementById('vote-step2').classList.add('hidden');
   document.getElementById('vote-step3').classList.remove('hidden');
 }
 
 function resetVoter() {
   state.voterTeam = null;
+  state.targetTeam = null;
   state.currentVotes = {};
   document.querySelectorAll('.team-option').forEach(function(o) { o.classList.remove('selected'); });
   document.getElementById('vote-step3').classList.add('hidden');
   document.getElementById('vote-step1').classList.remove('hidden');
-  renderGrupoActivoBox();
+  renderTeamSelect();
+  renderTargetSelect();
 }
 
 /* ================= RANKING ================= */
@@ -973,9 +735,6 @@ function startRankingLoop() {
   state.rankingInterval = setInterval(function() {
     updateRankingBars();
     updateResumen();
-    if (!document.getElementById('tab-orden').classList.contains('hidden')) {
-      renderOrden();
-    }
   }, 3000);
   updateRankingBars();
   updateResumen();
@@ -1031,7 +790,14 @@ function updateRankingBars() {
     var pct = (data.overall / maxScore) * 100;
     var medal = idx === 0 ? '🥇' : idx === 1 ? '🥈' : idx === 2 ? '🥉' : '　';
     html += '<div class="bar-container">' +
-      '<div class="bar-label"><span>' + medal + ' ' + team + '</span><span>' + data.overall.toFixed(2) + '</span></div>' +
+      '<div class="bar-label">' +
+        '<span class="team-side">' +
+          '<span>' + medal + '</span>' +
+          '<span class="team-icon">' + getTeamIcon(team) + '</span>' +
+          '<span>' + team + '</span>' +
+        '</span>' +
+        '<span>' + data.overall.toFixed(2) + '</span>' +
+      '</div>' +
       '<div class="bar-bg"><div class="bar-fill" style="width:' + pct + '%;background:linear-gradient(90deg,' + teamColor(team) + ',' + teamColor(team) + 'cc);">' + (pct > 15 ? data.overall.toFixed(2) : '') + '</div></div>' +
       '</div>';
   });
@@ -1053,7 +819,7 @@ function updateResumen() {
   } else {
     html += '<div class="winner-box">' +
       '<h2 style="color:#6b4a00;">🏆 EQUIPO GANADOR</h2>' +
-      '<h1>' + winner[0] + '</h1>' +
+      '<h1><span class="winner-icon">' + getTeamIcon(winner[0]) + '</span>' + winner[0] + '</h1>' +
       '<p style="font-size:20px;font-weight:900;margin:6px 0;">Promedio: ' + winner[1].overall.toFixed(2) + ' / 3</p>' +
       '</div>';
   }
@@ -1064,7 +830,14 @@ function updateResumen() {
     var pct = (data.overall / 3) * 100;
     var medal = idx === 0 ? '🥇' : idx === 1 ? '🥈' : idx === 2 ? '🥉' : '　';
     html += '<div class="bar-container" style="margin-bottom:10px;">' +
-      '<div class="bar-label" style="font-size:14px;font-weight:800;"><span>' + medal + ' ' + team + '</span><span>' + data.overall.toFixed(2) + '</span></div>' +
+      '<div class="bar-label" style="font-size:14px;font-weight:800;">' +
+        '<span class="team-side">' +
+          '<span>' + medal + '</span>' +
+          '<span class="team-icon">' + getTeamIcon(team) + '</span>' +
+          '<span>' + team + '</span>' +
+        '</span>' +
+        '<span>' + data.overall.toFixed(2) + '</span>' +
+      '</div>' +
       '<div class="bar-bg" style="height:26px;"><div class="bar-fill" style="width:' + pct + '%;background:linear-gradient(90deg,' + teamColor(team) + ',' + teamColor(team) + 'aa);"></div></div>' +
       '</div>';
   });
@@ -1077,7 +850,13 @@ function updateResumen() {
       var val = scores[team] ? scores[team].perCriterion[c.key] : 0;
       var pct = (val / 3) * 100;
       html += '<div class="bar-container" style="margin:4px 0;">' +
-        '<div class="bar-label"><span>' + team + '</span><span>' + val.toFixed(2) + '</span></div>' +
+        '<div class="bar-label">' +
+          '<span class="team-side">' +
+            '<span class="team-icon">' + getTeamIcon(team) + '</span>' +
+            '<span>' + team + '</span>' +
+          '</span>' +
+          '<span>' + val.toFixed(2) + '</span>' +
+        '</div>' +
         '<div class="bar-bg" style="height:16px;"><div class="bar-fill" style="width:' + pct + '%;background:' + teamColor(team) + ';"></div></div>' +
         '</div>';
     });
@@ -1090,7 +869,10 @@ function updateResumen() {
   html += '<th>Promedio</th></tr></thead><tbody>';
   sorted.forEach(function(pair) {
     var team = pair[0], data = pair[1];
-    html += '<tr><td style="text-align:left;"><span class="team-badge ' + team + '" style="font-size:11px;padding:4px 9px;">' + team + '</span></td>';
+    html += '<tr><td style="text-align:left;">' +
+      '<span class="team-badge ' + team + '" style="font-size:11px;padding:4px 9px;">' +
+        '<span class="team-icon">' + getTeamIcon(team) + '</span>' + team +
+      '</span></td>';
     CRITERIOS.forEach(function(c) {
       html += '<td style="text-align:center;">' + data.perCriterion[c.key].toFixed(2) + '</td>';
     });
@@ -1108,11 +890,11 @@ function sendResumenEmail() {
     .sort(function(a,b) { return b[1].overall - a[1].overall; });
   var winner = sorted[0];
   var body = 'RESUMEN DE VOTACIÓN ANÓNIMA\n\n';
-  body += 'Ganador: ' + (winner ? winner[0] + ' (' + winner[1].overall.toFixed(2) + ' / 3)' : 'N/A') + '\n\n';
+  body += 'Ganador: ' + (winner ? getTeamIcon(winner[0]) + ' ' + winner[0] + ' (' + winner[1].overall.toFixed(2) + ' / 3)' : 'N/A') + '\n\n';
   body += 'Detalle por equipo:\n';
   sorted.forEach(function(pair, i) {
     var team = pair[0], data = pair[1];
-    body += (i + 1) + '. ' + team + ': Promedio ' + data.overall.toFixed(2) + '\n';
+    body += (i + 1) + '. ' + getTeamIcon(team) + ' ' + team + ': Promedio ' + data.overall.toFixed(2) + '\n';
     CRITERIOS.forEach(function(c) {
       body += '   - ' + c.label + ': ' + data.perCriterion[c.key].toFixed(2) + '\n';
     });
@@ -1203,21 +985,26 @@ function toast(msg) {
 function resetSession() {
   if (!confirm('¿Reiniciar la sesión? Se borrarán todos los votos.')) return;
   initVotes();
-  saveState();
   updateRankingBars();
   updateResumen();
-  renderOrden();
   toast('Sesión reiniciada');
+}
+
+/* ================= MODAL CRÉDITOS ================= */
+function openCredits() {
+  document.getElementById('creditsModal').classList.remove('hidden');
+}
+function closeCredits(e) {
+  if (e && e.target && e.target.id !== 'creditsModal') return;
+  document.getElementById('creditsModal').classList.add('hidden');
 }
 
 /* ================= INICIALIZACIÓN ================= */
 function initApp() {
   try {
-    initState();
+    initVotes();
     renderTeamSelect();
-    renderOrden();
-    renderGrupoActivoBox();
-    updateSyncBar();
+    renderTargetSelect();
     document.getElementById('screen-home').classList.remove('hidden');
     document.getElementById('screen-teacher').classList.add('hidden');
     document.getElementById('screen-vote').classList.add('hidden');
