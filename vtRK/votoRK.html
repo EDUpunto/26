@@ -131,21 +131,10 @@
     width:92vw; height:92vw; max-width:92vh; max-height:92vh;
   }
 
-  .ranking-item {
-    display:flex; align-items:center; padding:12px 14px; margin:8px 0;
-    background:linear-gradient(90deg,#faf6ff,#f5efff);
-    border-radius:14px; border-left:4px solid var(--pastel-lavender);
-    transition:all .5s;
-  }
-  .ranking-item.top1 {
-    border-left-color:var(--gold);
-    box-shadow:0 0 18px rgba(246,199,106,.4);
-    background:linear-gradient(90deg,#fff9e6,#fff3cc);
-  }
-  .ranking-pos { font-size:22px; font-weight:900; width:44px; color:var(--accent-strong); }
-  .ranking-item.top1 .ranking-pos { color:#b8860b; }
-  .ranking-name { flex:1; font-weight:800; }
-  .ranking-score { font-size:20px; font-weight:900; color:#5a8a6a; }
+  .bar-container { margin:8px 0; }
+  .bar-label { font-size:13px; margin-bottom:4px; display:flex; justify-content:space-between; color:var(--text-mid); font-weight:700; }
+  .bar-bg { background:#ede6f7; height:28px; border-radius:14px; overflow:hidden; }
+  .bar-fill { height:100%; border-radius:14px; transition:width .9s ease; display:flex; align-items:center; justify-content:flex-end; padding-right:10px; color:#fff; font-weight:900; font-size:13px; }
 
   .winner-box {
     text-align:center; padding:24px; border-radius:20px; color:#6b4a00;
@@ -156,11 +145,6 @@
   }
   @keyframes pulse { 0%,100%{transform:scale(1)} 50%{transform:scale(1.02)} }
   .winner-box h1 { color:#6b4a00; font-size:40px; margin:6px 0; }
-
-  .bar-container { margin:8px 0; }
-  .bar-label { font-size:13px; margin-bottom:4px; display:flex; justify-content:space-between; color:var(--text-mid); font-weight:700; }
-  .bar-bg { background:#ede6f7; height:28px; border-radius:14px; overflow:hidden; }
-  .bar-fill { height:100%; border-radius:14px; transition:width .9s ease; display:flex; align-items:center; justify-content:flex-end; padding-right:10px; color:#fff; font-weight:900; font-size:13px; }
 
   .toast {
     position:fixed; bottom:20px; left:50%; transform:translateX(-50%);
@@ -235,21 +219,39 @@
 
   .anon-note {
     background:#f0faf4; border-left:4px solid var(--success);
-    padding:10px 14px; border-radius:10px; font-size:12px;
-    color:#2a5a48; margin-bottom:12px;
+    padding:12px 14px; border-radius:10px; font-size:13px;
+    color:#2a5a48; margin-bottom:14px; font-weight:600;
   }
 
   .grupo-activo-box {
-    text-align:center; padding:20px; border-radius:16px;
+    text-align:center; padding:22px; border-radius:16px;
     background:linear-gradient(135deg, #f0e8ff, #e0d4ff);
     border:2px solid var(--pastel-lavender);
     margin-bottom:12px;
   }
   .grupo-activo-box .grupo-nombre {
-    font-size:28px; font-weight:900; margin:8px 0;
+    font-size:30px; font-weight:900; margin:10px 0;
   }
   .grupo-activo-box .grupo-label {
-    font-size:12px; color:var(--text-mid); text-transform:uppercase; letter-spacing:1px; font-weight:700;
+    font-size:12px; color:var(--text-mid); text-transform:uppercase; letter-spacing:1.2px; font-weight:700;
+  }
+
+  .next-box {
+    text-align:center; padding:26px; border-radius:18px;
+    background:linear-gradient(135deg, #e8f4ff, #d4e8ff);
+    border:2px solid var(--pastel-sky);
+    margin:10px 0;
+  }
+  .next-box .next-label {
+    font-size:13px; color:var(--text-mid); text-transform:uppercase;
+    letter-spacing:1.2px; font-weight:700; margin-bottom:6px;
+  }
+  .next-box .next-name {
+    font-size:34px; font-weight:900; margin:10px 0;
+  }
+  .next-box.waiting {
+    background:linear-gradient(135deg, #fff4e0, #ffe8c8);
+    border-color:var(--pastel-peach);
   }
 </style>
 </head>
@@ -296,7 +298,7 @@
 
     <div id="tab-orden" class="hidden">
       <h3>🎬 Orden de presentación</h3>
-      <p class="info-small">Arrastra con las flechas para ordenar los grupos. Activa el grupo que está presentándose ahora. Los estudiantes solo podrán votar al grupo activo.</p>
+      <p class="info-small">Arrastra con las flechas para ordenar los grupos. Activa el grupo que está presentándose ahora. Los estudiantes solo podrán votar al grupo activo, y al enviar verán el siguiente en la lista.</p>
 
       <div id="ordenList" style="margin-top:14px;"></div>
 
@@ -318,11 +320,11 @@
 
   <!-- ===== PANTALLA VOTACIÓN ===== -->
   <div id="screen-vote" class="hidden">
+    <!-- PASO 1: anonimato + seleccionar equipo -->
     <div id="vote-step1" class="card">
-      <h2>🎓 Votación anónima</h2>
+      <h2>🔒 Votación anónima</h2>
       <div class="anon-note">
-        🔒 Tu voto es <b>anónimo</b>. No se guarda tu nombre ni ningún dato personal.
-        Solo se registra tu equipo para evitar que votes por ti mismo.
+        Tu voto es <b>anónimo</b>. No se guarda tu nombre ni ningún dato personal. Solo se registra tu equipo para evitar que votes por ti mismo.
       </div>
 
       <div id="grupoActivoBox"></div>
@@ -333,6 +335,7 @@
       <button class="lime" onclick="confirmTeam()" style="margin-top:14px;">Continuar</button>
     </div>
 
+    <!-- PASO 2: votar SOLO al equipo activo -->
     <div id="vote-step2" class="card hidden">
       <h2>🗳️ Vota al grupo en turno</h2>
       <div id="grupoActivoVoteBox"></div>
@@ -344,10 +347,12 @@
       <p class="info-small" id="voteProgress"></p>
     </div>
 
+    <!-- PASO 3: mostrar siguiente grupo -->
     <div id="vote-step3" class="card hidden">
-      <h2>🎉 ¡Gracias por votar!</h2>
-      <p>Tu voto anónimo ha sido registrado.</p>
-      <button class="secondary" onclick="resetVoter()">Votar de nuevo (otro estudiante)</button>
+      <h2 style="text-align:center;">✅ Voto registrado</h2>
+      <p style="text-align:center;color:var(--text-mid);">Gracias por tu voto anónimo.</p>
+      <div id="nextGrupoBox"></div>
+      <button class="secondary" style="margin-top:14px;" onclick="resetVoter()">Votar de nuevo (otro estudiante)</button>
     </div>
   </div>
 
@@ -365,11 +370,11 @@ var CRITERIOS = [
 /* ================= ESTADO ================= */
 var state = {
   teams:['ROJO','AZUL','NARANJA','VERDE','AMARILLO','BLANCO','MORADO'],
-  orden:[],              // orden de presentación (array de nombres de equipo)
-  activeTeam:null,       // grupo actualmente en turno (recibe votos)
-  votes:{},              // { teamName: { criterio: {sum,count} } }
-  voterTeam:null,        // equipo del votante (para bloquear autoevaluación)
-  currentVotes:{},       // selección actual del votante
+  orden:[],
+  activeTeam:null,
+  votes:{},
+  voterTeam:null,
+  currentVotes:{},
   voteCount:0,
   rankingInterval:null,
   audioCtx:null
@@ -392,14 +397,20 @@ function initVotes() {
   state.voteCount = 0;
 }
 
-function ensureVotesForActive() {
-  // Asegurar que existan estructuras para todos los equipos
+function ensureVotesForAll() {
   state.teams.forEach(function(t) {
     if (!state.votes[t]) {
       state.votes[t] = {};
       CRITERIOS.forEach(function(c) { state.votes[t][c.key] = { sum:0, count:0 }; });
     }
   });
+}
+
+function getNextTeam() {
+  if (!state.activeTeam) return null;
+  var idx = state.orden.indexOf(state.activeTeam);
+  if (idx === -1) return null;
+  return state.orden[idx + 1] || null;
 }
 
 /* ================= AUDIO ================= */
@@ -436,6 +447,8 @@ function showScreen(id) {
     document.getElementById('vote-step1').classList.remove('hidden');
     document.getElementById('vote-step2').classList.add('hidden');
     document.getElementById('vote-step3').classList.add('hidden');
+    state.voterTeam = null;
+    state.currentVotes = {};
     renderTeamSelect();
     renderGrupoActivoBox();
   }
@@ -470,7 +483,6 @@ function applyConfig() {
   document.getElementById('teamNames').value = state.teams.join(',');
   document.getElementById('numTeams').value = state.teams.length;
 
-  // Reconstruir orden conservando los equipos existentes
   var nuevoOrden = [];
   state.orden.forEach(function(t) {
     if (state.teams.indexOf(t) !== -1) nuevoOrden.push(t);
@@ -484,7 +496,6 @@ function applyConfig() {
   }
 
   initVotes();
-
   if (state.voterTeam && state.teams.indexOf(state.voterTeam) === -1) {
     state.voterTeam = null;
     state.currentVotes = {};
@@ -492,7 +503,6 @@ function applyConfig() {
 
   renderTeamSelect();
   renderGrupoActivoBox();
-  if (state.voterTeam) renderVoteTargets();
   generateQR();
   renderOrden();
   updateRankingBars();
@@ -525,7 +535,7 @@ function renderOrden() {
   var info = document.getElementById('ordenInfo');
   if (info) {
     info.textContent = state.activeTeam
-      ? 'Grupo en turno: ' + state.activeTeam + ' · Votos recibidos: ' + (state.votes[state.activeTeam] ? countVotesTeam(state.activeTeam) : 0)
+      ? 'Grupo en turno: ' + state.activeTeam + ' · Votos recibidos: ' + countVotesTeam(state.activeTeam)
       : 'Ningún grupo activo.';
   }
 }
@@ -549,7 +559,6 @@ function moveOrden(idx, delta) {
 function activarGrupo(team) {
   if (state.teams.indexOf(team) === -1) return;
   state.activeTeam = team;
-  // Resetear votante para que vuelva a elegir su equipo (opcional pero recomendable)
   state.voterTeam = null;
   state.currentVotes = {};
   renderOrden();
@@ -620,7 +629,7 @@ function renderGrupoActivoVoteBox() {
   } else {
     box.innerHTML = '<div class="grupo-activo-box">' +
       '<div class="grupo-label">Califica al grupo</div>' +
-      '<div class="grupo-nombre"><span class="team-badge ' + state.activeTeam + '" style="font-size:22px;padding:10px 22px;">' + state.activeTeam + '</span></div>' +
+      '<div class="grupo-nombre"><span class="team-badge ' + state.activeTeam + '" style="font-size:24px;padding:10px 24px;">' + state.activeTeam + '</span></div>' +
       '</div>';
   }
 }
@@ -742,7 +751,7 @@ function submitVotes() {
   if (done < total) {
     if (!confirm('Faltan ' + (total - done) + ' criterios. ¿Enviar de todos modos?')) return;
   }
-  ensureVotesForActive();
+  ensureVotesForAll();
 
   Object.keys(state.currentVotes).forEach(function(t) {
     if (t === state.voterTeam) return;
@@ -757,9 +766,33 @@ function submitVotes() {
   });
   state.voteCount++;
   checkConfetti();
+  playSound('success');
+
+  // PASO 3: mostrar el siguiente grupo según la lista de ORDEN
+  showNextGroupScreen();
+}
+
+function showNextGroupScreen() {
+  var next = getNextTeam();
+  var box = document.getElementById('nextGrupoBox');
+  if (!box) return;
+  if (next) {
+    box.innerHTML =
+      '<div class="next-box">' +
+        '<div class="next-label">Siguiente grupo en la lista</div>' +
+        '<div class="next-name"><span class="team-badge ' + next + '" style="font-size:26px;padding:10px 24px;">' + next + '</span></div>' +
+        '<p class="info-small" style="margin-top:8px;">El docente activará este grupo cuando esté en turno.</p>' +
+      '</div>';
+  } else {
+    box.innerHTML =
+      '<div class="next-box waiting">' +
+        '<div class="next-label">Fin de la lista</div>' +
+        '<p style="font-size:15px;font-weight:700;margin:10px 0;">No hay más grupos en el orden de presentación.</p>' +
+        '<p class="info-small">Espera indicaciones del docente.</p>' +
+      '</div>';
+  }
   document.getElementById('vote-step2').classList.add('hidden');
   document.getElementById('vote-step3').classList.remove('hidden');
-  playSound('success');
 }
 
 function resetVoter() {
@@ -777,7 +810,7 @@ function startRankingLoop() {
   state.rankingInterval = setInterval(function() {
     updateRankingBars();
     updateResumen();
-    if (document.getElementById('tab-orden') && !document.getElementById('tab-orden').classList.contains('hidden')) {
+    if (!document.getElementById('tab-orden').classList.contains('hidden')) {
       renderOrden();
     }
   }, 3000);
@@ -818,7 +851,6 @@ function teamColor(team) {
   return fallback[Math.abs(h)];
 }
 
-/* Ranking = SOLO gráfica de barras de posiciones */
 function updateRankingBars() {
   var container = document.getElementById('rankingBars');
   if (!container) return;
